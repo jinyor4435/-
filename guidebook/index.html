@@ -19,6 +19,7 @@
     <button id="btnLoad" class="ghost">불러오기</button>
     <input id="fileLoad" type="file" accept=".json" hidden>
     <span class="sep"></span>
+    <button id="btnView">전체화면 미리보기</button>
     <button id="btnPdf">PDF 내보내기</button>
     <button id="btnPsd" class="primary">PSD 내보내기 (레이어 유지)</button>
   </div>
@@ -41,6 +42,10 @@
   <div class="hint" id="pkInfo">무료 라이선스 사진만 검색합니다. 사진마다 라이선스·저작자가 자동 기록되어 마지막 "Photo Credits" 페이지에 들어갑니다.</div>
   <div id="pkGrid"></div>
 </div></div>
+<div id="viewer" hidden>
+  <div class="vw-bar"><button id="vwPrev">◀ 이전</button><span id="vwInfo"></span><button id="vwNext">다음 ▶</button><button id="vwClose">닫기 (Esc)</button></div>
+  <div id="vwCanvas"></div>
+</div>
 <div id="toast" hidden></div>
 <div id="busy" hidden><div><b id="busyMsg">처리 중…</b><div class="bar"><i id="busyBar"></i></div></div></div>
 

@@ -59,3 +59,10 @@ label.f textarea{resize:vertical}
 .pkc{border:1px solid #dfe3e8;border-radius:6px;overflow:hidden;cursor:pointer;font-size:11px;background:#fafbfc}
 .pkc:hover{border-color:#1d2a44}.pkc img{width:100%;height:110px;object-fit:cover;display:block;background:#ddd}
 .pkc div{padding:4px 6px;color:#555;line-height:1.35}.pkc b{color:#222}
+
+#viewer{position:fixed;inset:0;background:#2a2d33;z-index:40;display:flex;flex-direction:column;align-items:center}
+.vw-bar{display:flex;gap:14px;align-items:center;color:#fff;padding:10px}
+.vw-bar span{min-width:220px;text-align:center}
+#vwCanvas{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding-bottom:10px}
+#vwCanvas canvas{box-shadow:0 4px 24px rgba(0,0,0,.5);background:#fff}
+.preview-only #btnPdf,.preview-only #btnPsd,.preview-only #btnSave,.preview-only #btnLoad,.preview-only #btnNew,.preview-only #btnSample,.preview-only [data-act=pick],.preview-only [data-act=autophoto],.preview-only [data-act=ai]{display:none}

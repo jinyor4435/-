@@ -131,7 +131,7 @@
       const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92));
       const id = uid();
       await loadPhotoBlob(id, blob);
-      await idb('readwrite', (s) => s.put(blob, id));
+      try { await idb('readwrite', (s) => s.put(blob, id)); } catch (e) { /* 저장소 사용 불가(미리보기 등) — 이번 세션에서만 유지 */ }
       return id;
     }
   }
@@ -729,8 +729,33 @@ ${pl.body ? '[기존 초안 — 이를 다듬어 확장]\n' + pl.body : ''}
   // 테스트·디버깅용
   window.GB = { commonsSearch, takeCommons, autoFillPhotos,  get P() { return P; }, set P(v) { P = v; }, sampleProject, renderPreview, exportPSD, buildPages, addFiles, renderPanel, photos };
 
+  /* ------------------------------------------------------------------ 전체화면 뷰어 */
+  let vw = 0;
+  async function showViewer(k) {
+    const pages = window.__pages || buildPages(); vw = Math.max(0, Math.min(pages.length - 1, k));
+    const v = $('#viewer'); v.hidden = false;
+    const c = renderPage(pages[vw], 2.2); c.style.maxHeight = 'calc(100vh - 90px)'; c.style.maxWidth = '94vw'; c.style.width = 'auto'; c.style.height = 'auto';
+    const box = $('#vwCanvas'); box.innerHTML = ''; box.appendChild(c);
+    $('#vwInfo').textContent = `${vw + 1} / ${pages.length}  ·  ${pages[vw].name}`;
+  }
+  $('#btnView').onclick = () => showViewer(0);
+  $('#vwPrev').onclick = () => showViewer(vw - 1); $('#vwNext').onclick = () => showViewer(vw + 1);
+  $('#vwClose').onclick = () => { $('#viewer').hidden = true; };
+  document.addEventListener('keydown', (e) => {
+    if ($('#viewer').hidden) return;
+    if (e.key === 'ArrowRight') showViewer(vw + 1); else if (e.key === 'ArrowLeft') showViewer(vw - 1); else if (e.key === 'Escape') $('#viewer').hidden = true;
+  });
+
+  function b64blob(b64, type) { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type }); }
   (async function init() {
-    if (!P.places || !P.days || !P.meta) P = blankProject();
-    await restorePhotos(); renderPanel(); renderPreview();
+    if (window.__PRESET__) {                                  // 미리보기 전용 빌드: 프로젝트와 사진이 파일 안에 들어 있다
+      P = window.__PRESET__.project;
+      for (const [id, b64] of Object.entries(window.__PRESET__.photos || {})) await loadPhotoBlob(id, b64blob(b64, 'image/jpeg'));
+      document.body.classList.add('preview-only');
+    } else {
+      if (!P.places || !P.days || !P.meta) P = blankProject();
+      await restorePhotos();
+    }
+    renderPanel(); renderPreview();
   })();
 })();
