@@ -112,6 +112,12 @@
     const ids = [];
     for (const f of files) {
       if (!/^image\//.test(f.type)) continue;
+      ids.push(await addBlob(f));
+    }
+    return ids;
+  }
+  async function addBlob(f) {
+    {
       const src = await createImageBitmap(f);
       const k = Math.min(1, 3200 / Math.max(src.width, src.height));
       const c = document.createElement('canvas'); c.width = Math.round(src.width * k); c.height = Math.round(src.height * k);
@@ -120,9 +126,8 @@
       const id = uid();
       await loadPhotoBlob(id, blob);
       await idb('readwrite', (s) => s.put(blob, id));
-      ids.push(id);
+      return id;
     }
-    return ids;
   }
 
   /* ------------------------------------------------------------------ 텍스트 레이아웃 */
@@ -330,10 +335,22 @@
     return out;
   }
 
+  function creditsPage() {
+    const used = new Set(usedPhotoIds()), list = Object.keys(P.credits || {}).filter((id) => used.has(id));
+    if (!list.length) return null;
+    const p = { name: 'Photo Credits', els: [] }; header(p, '', '', '');
+    p.els.push(T('Credits title', 'Credits', M, 62, CW, 'Photo Credits', { size: 11, bold: true, color: '#111' }));
+    const txt = list.map((id) => { const c = P.credits[id]; return `${c.where ? c.where + ' — ' : ''}${c.title} / ${c.artist || 'Unknown'} / ${c.license} (${c.page})`; }).join('\n');
+    const r = fillZone(txt, { x: M, y: 90, w: CW, h: PH - 56 - 90 }, { size: 6.8, lineH: 10.5, paraGap: 3, color: '#444', bold: false });
+    r.el.name = 'Credits'; r.el.group = 'Credits'; p.els.push(r.el);
+    return p;
+  }
+
   function buildPages() {
     const pages = [coverPage(), itineraryPage()];
     const sorted = P.places.map((x, i) => ({ x, i })).sort((u, v) => (Number(u.x.day) - Number(v.x.day)) || (u.i - v.i)).map((o) => o.x);
     sorted.forEach((pl) => pages.push(...placePages(pl)));
+    const cp = creditsPage(); if (cp) pages.push(cp);
     pages.forEach((pg, i) => { pg.no = i + 1; if (i >= 1) footer(pg, i + 1); });
     return pages;
   }
@@ -505,6 +522,66 @@
     } catch (e) { busy(null); console.error(e); toast('PDF 내보내기 실패: ' + e.message); }
   }
 
+  /* ------------------------------------------------------------------ 사진 검색 (Wikimedia Commons) */
+  const OK_LIC = /^(CC0|CC BY|CC BY-SA|Public domain|PD|Attribution)/i;
+  const strip = (h) => String(h || '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  async function commonsSearch(q) {
+    const u = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=40&gsrsearch='
+      + encodeURIComponent(q + ' filetype:bitmap') + '&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=2400';
+    const r = await fetch(u); if (!r.ok) throw new Error('검색 서버 응답 ' + r.status);
+    const j = await r.json(), pages = Object.values((j.query && j.query.pages) || {});
+    const out = pages.map((p) => {
+      const ii = p.imageinfo && p.imageinfo[0]; if (!ii || !/^image\/(jpeg|png)$/.test(ii.mime)) return null;
+      const md = ii.extmetadata || {}, lic = strip(md.LicenseShortName && md.LicenseShortName.value);
+      if (!OK_LIC.test(lic) || /NC|ND/.test(lic)) return null;
+      const title = p.title.replace(/^File:/, '').replace(/\.\w+$/, '');
+      const thumb = ii.thumburl || ii.url, small = /\/\d+px-/.test(thumb) ? thumb.replace(/\/\d+px-/, '/320px-') : thumb;
+      let score = Math.min(ii.width, 3600) / 100 + (ii.width / ii.height >= 1.25 && ii.width / ii.height <= 2 ? 15 : 0) - (ii.width < 1600 ? 40 : 0)
+        - (/map|logo|plan|floor|poster|diagram|stamp|flag|crest/i.test(title) ? 60 : 0) + (md.QualityImage ? 20 : 0) + (md.Categories && /Featured|Quality/i.test(md.Categories.value) ? 15 : 0);
+      return { title, w: ii.width, h: ii.height, thumb, small, license: lic, artist: strip(md.Artist && md.Artist.value).slice(0, 80), page: ii.descriptionurl, score };
+    }).filter(Boolean).sort((a, b) => b.score - a.score);
+    return out;
+  }
+  async function takeCommons(hit, where) {
+    const r = await fetch(hit.thumb); if (!r.ok) throw new Error('사진 내려받기 실패 ' + r.status);
+    const id = await addBlob(await r.blob());
+    P.credits = P.credits || {}; P.credits[id] = { title: hit.title, artist: hit.artist, license: hit.license, page: hit.page, where };
+    return id;
+  }
+  let pkFor = -1;
+  function openPicker(i) {
+    pkFor = i; const pl = P.places[i]; $('#picker').hidden = false; $('#pkQ').value = pl.nameEn || pl.titleKo; runPicker();
+  }
+  async function runPicker() {
+    const g = $('#pkGrid'); g.innerHTML = '<div class="hint">검색 중…</div>';
+    try {
+      const res = await commonsSearch($('#pkQ').value);
+      g.innerHTML = res.length ? '' : '<div class="hint">조건에 맞는 사진이 없습니다. 영어 검색어를 바꿔 보세요.</div>';
+      res.forEach((h) => {
+        const d = document.createElement('div'); d.className = 'pkc';
+        d.innerHTML = `<img loading="lazy" src="${esc(h.small)}"><div><b>${h.w}×${h.h}</b> · ${esc(h.license)}<br>${esc(h.artist || '저작자 미상')}</div>`;
+        d.onclick = async () => { d.style.opacity = .5; try { const id = await takeCommons(h, P.places[pkFor].nameEn); P.places[pkFor].photos.push(id); renderPanel(); scheduleRender(); toast('사진을 추가했습니다 (출처는 마지막 페이지에 기록).'); } catch (e) { toast(e.message); } d.style.opacity = 1; };
+        g.appendChild(d);
+      });
+    } catch (e) { g.innerHTML = `<div class="hint">검색 실패: ${esc(e.message)}</div>`; }
+  }
+  async function autoFillPhotos(btn) {
+    const todo = P.places.filter((p) => !p.photos.length); if (!todo.length) { toast('사진이 비어 있는 장소가 없습니다.'); return; }
+    btn.disabled = true; let n = 0;
+    for (let k = 0; k < todo.length; k++) {
+      busy(`대표 사진 고르는 중… ${k + 1}/${todo.length} ${todo[k].nameEn}`, k / todo.length);
+      try {
+        const res = await commonsSearch(todo[k].nameEn); const picks = [];
+        res.forEach((h) => { if (h.score > 0 && picks.length < 3 && !picks.some((x) => x.title === h.title)) picks.push(h); });
+        for (const h of picks) { todo[k].photos.push(await takeCommons(h, todo[k].nameEn)); n++; }
+      } catch (e) { console.warn(e); }
+    }
+    busy(null); btn.disabled = false; renderPanel(); scheduleRender();
+    toast(`사진 ${n}장을 골라 넣었습니다.\n각 장소의 사진을 꼭 눈으로 확인하고, 엉뚱한 사진은 × 로 지우세요.`);
+  }
+  $('#pkClose').onclick = () => { $('#picker').hidden = true; };
+  $('#pkForm').onsubmit = (e) => { e.preventDefault(); runPicker(); };
+
   /* ------------------------------------------------------------------ AI 본문 초안 */
   const STYLE_SAMPLE = '알프스의 대표 예술가 조반니 세간티니의 작품을 한곳에 모은 세간티니 미술관은 장대한 돔 형태의 건물과 함께 생전 그가 바라보았던 자연의 빛을 그대로 담고 있습니다. 세간티니는 특유의 세밀한 붓질과 투명한 하늘빛 표현으로 알프스의 공기와 감성을 시각적으로 재현한 화가로, 그의 작품 세계를 가장 온전히 만날 수 있는 공간입니다.';
   async function aiDraft(pl, btn) {
@@ -566,12 +643,14 @@ ${pl.body ? '[기존 초안 — 이를 다듬어 확장]\n' + pl.body : ''}
       ${P.days.map((d, i) => `<div class="card"><h4>${esc(d.label)} <span><button class="small" data-act="dayup" data-i="${i}">↑</button><button class="small" data-act="daydown" data-i="${i}">↓</button><button class="small" data-act="daydel" data-i="${i}">삭제</button></span></h4>
         <div class="row">${fld('라벨', `days.${i}.label`)}${fld('날짜', `days.${i}.date`)}${fld('요일', `days.${i}.dow`)}</div>${fld('내용', `days.${i}.lines`, { area: 4 })}</div>`).join('')}
       <button data-act="dayadd">+ 일차 추가</button>`);
-    h += sec('places', '③ 장소 페이지', `${P.places.map((p, i) => `<div class="card"><h4>${esc(p.titleKo || '새 장소')} <span><button class="small" data-act="plup" data-i="${i}">↑</button><button class="small" data-act="pldown" data-i="${i}">↓</button><button class="small" data-act="pldel" data-i="${i}">삭제</button></span></h4>
+    h += sec('places', '③ 장소 페이지', `<button data-act="autophoto" style="margin-bottom:6px">✨ 빈 장소에 대표 사진 자동 선정</button><div class="hint">Wikimedia Commons에서 라이선스·해상도·가로형 기준으로 골라 넣습니다. 장소명이 영문 정식 명칭일수록 정확합니다. 반드시 눈으로 확인하세요.</div>
+      ${P.places.map((p, i) => `<div class="card"><h4>${esc(p.titleKo || '새 장소')} <span><button class="small" data-act="plup" data-i="${i}">↑</button><button class="small" data-act="pldown" data-i="${i}">↓</button><button class="small" data-act="pldel" data-i="${i}">삭제</button></span></h4>
         <div class="row" style="align-items:flex-end"><div style="flex:0 0 70px">${fld('일차(숫자)', `places.${i}.day`, { type: 'number' })}</div>${fld('한글 제목', `places.${i}.titleKo`)}</div>
         ${fld('영문 장소명', `places.${i}.nameEn`)}${fld('AI에 알려줄 키워드/메모', `places.${i}.keywords`, { ph: '건축가, 대표 작품, 꼭 언급할 내용' })}
         ${fld('본문', `places.${i}.body`, { area: 7 })}
         <div style="display:flex;gap:6px;margin-top:6px"><button data-act="ai" data-i="${i}">✨ AI로 본문 초안</button><span class="hint" style="align-self:center">${(p.body || '').length}자</span></div>
         ${photoThumbs(p.photos, { hero: true, attr: `data-own="pl${i}"` })}
+        <button data-act="pick" data-i="${i}" style="margin-top:6px">🔍 사진 검색 (무료 라이선스)</button>
         <label class="f">사진 추가 (첫 장 = 대표 사진, 최대 5장 활용)<input type="file" accept="image/*" multiple data-act="plFile" data-i="${i}"></label></div>`).join('')}
       <button data-act="pladd">+ 장소 추가</button>`);
     h += sec('premium', '④ Premium Point (일정표 하단 박스)', `<label class="f"><input type="checkbox" data-bc="premium.on" ${P.premium.on ? 'checked' : ''} style="display:inline;width:auto"> 표시</label>
@@ -627,6 +706,8 @@ ${pl.body ? '[기존 초안 — 이를 다듬어 확장]\n' + pl.body : ''}
     else if (a === 'pldel') { P.places.splice(i, 1); redo(); }
     else if (a === 'plup') { mv(P.places, -1); redo(); } else if (a === 'pldown') { mv(P.places, 1); redo(); }
     else if (a === 'ai') aiDraft(P.places[i], t);
+    else if (a === 'pick') openPicker(i);
+    else if (a === 'autophoto') autoFillPhotos(t);
     else if (a === 'rmph') { const o = owned(t); if (o.rm) o.rm(); else o.arr.splice(i, 1); redo(); }
     else if (a === 'hero') { const o = owned(t); const [x] = o.arr.splice(i, 1); o.arr.unshift(x); redo(); }
   });
@@ -640,7 +721,7 @@ ${pl.body ? '[기존 초안 — 이를 다듬어 확장]\n' + pl.body : ''}
   $('#fileLoad').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { P = JSON.parse(await f.text()); await restorePhotos(); renderPanel(); scheduleRender(); toast('프로젝트를 불러왔습니다. (사진은 이 브라우저에 저장된 것만 복원됩니다)'); } catch (err) { toast('불러오기 실패: ' + err.message); } };
 
   // 테스트·디버깅용
-  window.GB = { get P() { return P; }, set P(v) { P = v; }, sampleProject, renderPreview, exportPSD, buildPages, addFiles, renderPanel, photos };
+  window.GB = { commonsSearch, takeCommons, autoFillPhotos,  get P() { return P; }, set P(v) { P = v; }, sampleProject, renderPreview, exportPSD, buildPages, addFiles, renderPanel, photos };
 
   (async function init() {
     if (!P.places || !P.days || !P.meta) P = blankProject();

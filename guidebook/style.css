@@ -50,3 +50,12 @@ label.f textarea{resize:vertical}
 .bar{height:6px;background:#e5e8ec;border-radius:3px;margin-top:10px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:#1d2a44;transition:width .2s}
 @media(max-width:900px){main{flex-direction:column}#panel{width:100%;max-height:50vh}}
+
+#picker{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:25;display:flex;align-items:center;justify-content:center}
+.pk{background:#fff;border-radius:10px;width:min(1000px,94vw);max-height:90vh;display:flex;flex-direction:column;padding:14px}
+.pk-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.pk-s{display:flex;gap:6px}.pk-s input{flex:1;padding:7px 9px;border:1px solid #cfd4db;border-radius:5px;font:inherit}
+#pkGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;overflow:auto;margin-top:8px;padding:2px}
+.pkc{border:1px solid #dfe3e8;border-radius:6px;overflow:hidden;cursor:pointer;font-size:11px;background:#fafbfc}
+.pkc:hover{border-color:#1d2a44}.pkc img{width:100%;height:110px;object-fit:cover;display:block;background:#ddd}
+.pkc div{padding:4px 6px;color:#555;line-height:1.35}.pkc b{color:#222}
