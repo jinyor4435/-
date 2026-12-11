@@ -15,7 +15,7 @@
   const DEFAULT_SETTINGS = {
     apiKey: '', model: 'claude-sonnet-5-5',
     font: 'Noto Sans KR', psFontRegular: 'NotoSansKR-Regular', psFontBold: 'NotoSansKR-Bold',
-    dpi: 200
+    dpi: window.__WEB__ ? 150 : 200
   };
   const THEMES = [
     { name: '스위스 블루', c: '#1f78c1' }, { name: '야마나시 레드', c: '#d4213d' },
@@ -23,11 +23,12 @@
     { name: '포레스트', c: '#2e7d57' }, { name: '선셋', c: '#e0803a' }
   ];
 
-  let settings = Object.assign({}, DEFAULT_SETTINGS, safeParse(localStorage.getItem(LS_SETTINGS)));
-  let P = safeParse(localStorage.getItem(LS_PROJECT)) || blankProject();
+  let settings = Object.assign({}, DEFAULT_SETTINGS, safeParse(lsGet(LS_SETTINGS)));
+  let P = safeParse(lsGet(LS_PROJECT)) || blankProject();
   const photos = new Map();                            // id -> {bmp,w,h,blob}
 
   function safeParse(s) { try { return JSON.parse(s); } catch (e) { return null; } }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }   // 샌드박스에서는 막힐 수 있음
   function uid() { return Math.random().toString(36).slice(2, 9); }
 
   function blankProject() {
@@ -518,7 +519,16 @@
     const b = $('#busy'); b.hidden = msg == null; if (msg != null) { $('#busyMsg').textContent = msg; $('#busyBar').style.width = Math.round((frac || 0) * 100) + '%'; }
   }
   const tick = () => new Promise((r) => setTimeout(r, 20));
-  function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+  async function download(blob, name) {
+    if (window.__WEB__) {                                    // 게시 웹 버전: 플랫폼 저장 기능을 쓴다
+      const d = window.claude && await window.claude.use('downloads');
+      if (!d) { toast('이 화면에서는 파일 저장을 쓸 수 없습니다. 저장소의 guidebook/index.html(파일 버전)을 쓰세요.'); return; }
+      try { await d.save({ filename: name, data: blob }); }
+      catch (e) { try { await d.save({ filename: name, data: new Uint8Array(await blob.arrayBuffer()) }); } catch (e2) { toast('저장하지 못했습니다: ' + (e2.message || e2)); } }
+      return;
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }
   const fileBase = () => (P.meta.region || 'guidebook').replace(/[^\w가-힣-]+/g, '_');
 
   async function exportPSD() {
@@ -615,7 +625,8 @@
   /* ------------------------------------------------------------------ AI 본문 초안 */
   const STYLE_SAMPLE = '알프스의 대표 예술가 조반니 세간티니의 작품을 한곳에 모은 세간티니 미술관은 장대한 돔 형태의 건물과 함께 생전 그가 바라보았던 자연의 빛을 그대로 담고 있습니다. 세간티니는 특유의 세밀한 붓질과 투명한 하늘빛 표현으로 알프스의 공기와 감성을 시각적으로 재현한 화가로, 그의 작품 세계를 가장 온전히 만날 수 있는 공간입니다.';
   async function aiDraft(pl, btn) {
-    if (!settings.apiKey) { toast('설정에서 Claude API 키를 먼저 입력하세요.'); return; }
+    const smp = window.__WEB__ && window.claude ? await window.claude.use('sample') : null;
+    if (!smp && !settings.apiKey) { toast(window.__WEB__ ? '이 화면에서는 AI 작성을 쓸 수 없습니다.' : '설정에서 Claude API 키를 먼저 입력하세요.'); return; }
     const prompt = `당신은 문화예술 여행사 "아트어라운드"의 가이드북 에디터입니다. 아래 장소의 소개글 초안을 한국어로 작성하세요.
 
 [여행지] ${P.meta.region} ${P.meta.regionKo || ''}
@@ -633,6 +644,10 @@ ${pl.body ? '[기존 초안 — 이를 다듬어 확장]\n' + pl.body : ''}
 본문 텍스트만 출력하세요.`;
     btn.disabled = true; const old = btn.textContent; btn.textContent = '작성 중…';
     try {
+      if (smp) {
+        const out = await smp(prompt);
+        pl.body = String(out.text || '').trim(); renderPanel(); scheduleRender(); toast('초안을 넣었습니다. 사실관계(연도·수치·고유명사)는 꼭 확인하세요.'); return;
+      }
       const r = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-api-key': settings.apiKey.trim(), 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
@@ -687,8 +702,8 @@ ${pl.body ? '[기존 초안 — 이를 다듬어 확장]\n' + pl.body : ''}
       ${fld('제목', 'premium.title')}${fld('설명', 'premium.desc', { area: 3 })}
       <label class="f">사진<input type="file" accept="image/*" data-act="premFile"></label>${P.premium.photo ? photoThumbs([P.premium.photo], { attr: 'data-own="prem"' }) : ''}`);
     h += sec('set', '⑤ 설정 · 폰트 · AI', `
-      ${`<label class="f">Claude API 키 (AI 본문용, 이 브라우저에만 저장)<input type="password" data-s="apiKey" value="${esc(settings.apiKey)}" placeholder="sk-ant-…"></label>`}
-      <label class="f">모델<select data-s="model"><option value="claude-sonnet-5-5" ${settings.model === 'claude-sonnet-5-5' ? 'selected' : ''}>Sonnet 5.5 (빠름)</option><option value="claude-opus-5-5" ${settings.model === 'claude-opus-5-5' ? 'selected' : ''}>Opus 5.5 (고품질)</option></select></label>
+      ${`<label class="f only-file">Claude API 키 (AI 본문용, 이 브라우저에만 저장)<input type="password" data-s="apiKey" value="${esc(settings.apiKey)}" placeholder="sk-ant-…"></label>`}
+      <label class="f only-file">모델<select data-s="model"><option value="claude-sonnet-5-5" ${settings.model === 'claude-sonnet-5-5' ? 'selected' : ''}>Sonnet 5.5 (빠름)</option><option value="claude-opus-5-5" ${settings.model === 'claude-opus-5-5' ? 'selected' : ''}>Opus 5.5 (고품질)</option></select></label>
       <div class="hint">폰트는 디자이너 PC에 설치된 폰트 이름과 같아야 PSD에서 글자가 그대로 열립니다.</div>
       <label class="f">미리보기 폰트(패밀리명)<input data-s="font" value="${esc(settings.font)}"></label>
       <div class="row"><label class="f">PSD 폰트 이름(Regular)<input data-s="psFontRegular" value="${esc(settings.psFontRegular)}"></label><label class="f">PSD 폰트 이름(Bold)<input data-s="psFontBold" value="${esc(settings.psFontBold)}"></label></div>
@@ -775,7 +790,7 @@ ${pl.body ? '[기존 초안 — 이를 다듬어 확장]\n' + pl.body : ''}
     if (window.__PRESET__) {                                  // 미리보기 전용 빌드: 프로젝트와 사진이 파일 안에 들어 있다
       P = window.__PRESET__.project;
       for (const [id, b64] of Object.entries(window.__PRESET__.photos || {})) await loadPhotoBlob(id, b64blob(b64, 'image/jpeg'));
-      document.body.classList.add('preview-only');
+      document.body.classList.add(window.__WEB__ ? 'web-mode' : 'preview-only');
     } else {
       if (!P.places || !P.days || !P.meta) P = blankProject();
       await restorePhotos();

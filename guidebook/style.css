@@ -66,3 +66,4 @@ label.f textarea{resize:vertical}
 #vwCanvas{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding-bottom:10px}
 #vwCanvas canvas{box-shadow:0 4px 24px rgba(0,0,0,.5);background:#fff}
 .preview-only #btnPdf,.preview-only #btnPsd,.preview-only #btnSave,.preview-only #btnLoad,.preview-only #btnNew,.preview-only #btnSample,.preview-only [data-act=pick],.preview-only [data-act=autophoto],.preview-only [data-act=ai]{display:none}
+.web-mode [data-act=pick],.web-mode [data-act=autophoto],.web-mode .only-file{display:none}
