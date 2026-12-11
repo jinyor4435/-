@@ -98,7 +98,13 @@
   async function restorePhotos() {
     const ids = new Set(usedPhotoIds());
     for (const id of ids) {
-      try { const blob = await idb('readonly', (s) => s.get(id)); if (blob) await loadPhotoBlob(id, blob); } catch (e) { /* 없는 사진은 자리표시자 */ }
+      try {
+        let blob = await idb('readonly', (s) => s.get(id));
+        if (!blob && P.credits && P.credits[id] && P.credits[id].src) {          // 출처 링크로 다시 내려받기
+          const r = await fetch(P.credits[id].src); if (r.ok) { blob = await r.blob(); await idb('readwrite', (s) => s.put(blob, id)); }
+        }
+        if (blob) await loadPhotoBlob(id, blob);
+      } catch (e) { /* 없는 사진은 자리표시자 */ }
     }
   }
   function usedPhotoIds() {
@@ -545,7 +551,7 @@
   async function takeCommons(hit, where) {
     const r = await fetch(hit.thumb); if (!r.ok) throw new Error('사진 내려받기 실패 ' + r.status);
     const id = await addBlob(await r.blob());
-    P.credits = P.credits || {}; P.credits[id] = { title: hit.title, artist: hit.artist, license: hit.license, page: hit.page, where };
+    P.credits = P.credits || {}; P.credits[id] = { title: hit.title, artist: hit.artist, license: hit.license, page: hit.page, src: hit.thumb, where };
     return id;
   }
   let pkFor = -1;
