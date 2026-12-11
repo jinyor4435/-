@@ -193,7 +193,8 @@
     });
     const restText = rest.map((r) => r.t).join('\n').replace(/^\n+/, '');
     const el = Object.assign({ t: 'text', x: zone.x, y: zone.y, w: zone.w, h: y, text: taken.map((l, k) => (k && l.para !== taken[k - 1].para ? '\n' : '') + l.s).join('').length ? joinLines(taken) : '', lines: taken, align: 'left' }, o);
-    return { el, rest: restText, used: y };
+    const cont = taken.length > 0 && i < all.length && all[i].para === taken[taken.length - 1].para;
+    return { el, rest: restText, used: y, cont };
   }
   function joinLines(lines) {
     let s = '';
@@ -265,8 +266,8 @@
     const top = 92, bottom = P.premium.on ? PH - 44 - 150 : PH - 60, avail = bottom - top;
     const days = P.days.map((d) => ({ d, items: parseDayLines(d.lines) }));
     const natural = days.map((x) => Math.max(66, x.items.length * 14.5 + 20));
-    const sum = natural.reduce((s, v) => s + v, 0), f = Math.min(1, avail / (sum || 1));
-    const fs = Math.max(6.6, 8.2 * f), lh = Math.max(9.5, 14.5 * f);
+    const sum = natural.reduce((s, v) => s + v, 0), f = avail / (sum || 1), sf = Math.min(f, 1.6);
+    const fs = Math.max(6.6, Math.min(10.2, 8.2 * Math.pow(sf, 0.6))), lh = Math.max(9.5, 14.5 * Math.min(sf, 1.5));
     let y = top;
     days.forEach((x, i) => {
       const h = natural[i] * f, d = x.d;
@@ -284,7 +285,7 @@
         iy += lh;
       });
       const pl = P.places.find((q) => Number(q.day) === i + 1 && q.photos[0]);
-      if (pl) p.els.push(IMG(d.label + ' photo', 'Day ' + (i + 1), PW - M - 100, y + 3, 100, Math.max(40, h - 10), pl.photos[0]));
+      if (pl) p.els.push(IMG(d.label + ' photo', 'Day ' + (i + 1), PW - M - 110, y + 4, 110, Math.max(40, h - 10), pl.photos[0]));
       if (i < days.length - 1) p.els.push(L(d.label + ' divider', 'Day ' + (i + 1), M, y + h, CW, '#d8dbe0', 0.5));
       y += h;
     });
@@ -300,42 +301,65 @@
     return p;
   }
 
-  const BODY = { size: 8.6, lineH: 14.2, paraGap: 6, color: '#333', bold: false };
+  /** 장소 페이지 한 장의 요소를 주어진 글자 크기·대표사진 높이·줄간격 배율로 배치해 본다 */
+  function placeLayout(pl, size, heroH, lm) {
+    const top = 92, bottom = PH - 56, ph = pl.photos, els = [];
+    const style = { size, lineH: size * 1.62 * lm, paraGap: size * 0.7, color: '#333', bold: false };
+    els.push(IMG('Hero photo', 'Photos', M, top, CW, heroH, ph[0] || null));
+    let y = top + heroH + 12, rest = pl.body || '';
+    const put = (zone) => { const r = fillZone(rest, zone, style); r.el.name = 'Body'; r.el.group = 'Body'; if (r.el.lines.length) els.push(r.el); rest = r.rest; };
+    const rem = ph.slice(1, 5), noText = !rest;
+    const row = (ids, y0, h0) => {                           // 사진 한 줄(가로 균등)
+      const n = Math.min(3, ids.length), g = 10, w = (CW - g * (n - 1)) / n;
+      ids.slice(0, n).forEach((id, i) => els.push(IMG('Photo ' + (i + 2), 'Photos', M + i * (w + g), y0, w, h0, id)));
+    };
+    if (noText && rem.length) {
+      row(rem, y, bottom - y);
+    } else if (rem.length === 1 || rem.length === 2) {
+      const Hb = bottom - y, Hf = Math.max(130, Math.min(330, Hb * 0.55)), fw = 215, gap = 10;
+      const first = fillZone(rest, { x: M, y, w: CW - fw - 14, h: Hf }, style);
+      first.el.name = 'Body'; first.el.group = 'Body'; if (first.el.lines.length) els.push(first.el); rest = first.rest;
+      const fT = Math.max(first.used, 120), fh = (fT - gap * (rem.length - 1)) / rem.length;   // 사진 높이를 글 높이에 맞춘다
+      rem.forEach((id, i) => els.push(IMG('Photo ' + (i + 2), 'Photos', M + CW - fw, y + i * (fh + gap), fw, fh, id)));
+      if (rest) { const y2 = y + fT + 6 + (first.cont ? 0 : style.paraGap); put({ x: M, y: y2, w: CW, h: bottom - y2 }); }
+    } else {
+      if (rem.length >= 3) { const rowH = Math.max(90, Math.min(150, heroH * 0.42)); row(rem, y, rowH); y += rowH + 12; }
+      put({ x: M, y, w: CW, h: bottom - y });
+    }
+    return { els, rest, style };
+  }
+
+  /** 본문이 한 페이지를 꽉 채우도록 글자 크기·사진 높이·줄간격을 찾는다 */
+  function fitPlace(pl) {
+    const HMIN = 190, HDEF = 268, HMAX = 470, ok = (s, h, lm) => !placeLayout(pl, s, h, lm).rest;
+    if (!(pl.body || '').trim()) return placeLayout(pl, 9.2, HMAX, 1);
+    let s = 10.4;
+    while (s >= 8.2 && !ok(s, HDEF, 1)) s = Math.round((s - 0.2) * 10) / 10;
+    let h = HDEF, lm = 1;
+    if (s < 8.2) {                                           // 길다 → 사진을 줄여 본다
+      s = 8.2; h = HDEF; while (h > HMIN && !ok(s, h, 1)) h -= 10;
+      if (!ok(s, h, 1)) return placeLayout(pl, 8.6, HDEF, 1);   // 그래도 넘치면 계속 페이지로
+      return placeLayout(pl, s, h, 1);
+    }
+    s = Math.min(s, 9.8);
+    while (h + 10 <= HMAX && ok(s, h + 10, 1)) h += 10;      // 남는 공간은 대표 사진을 키워 채운다
+    while (s + 0.2 <= 11 && ok(s + 0.2, h, 1)) s = Math.round((s + 0.2) * 10) / 10;
+    let lo = 1, hi = 1.2;                                      // 마지막 여백은 줄간격으로 맞춘다
+    for (let k = 0; k < 7; k++) { const mid = (lo + hi) / 2; if (ok(s, h, mid)) lo = mid; else hi = mid; }
+    return placeLayout(pl, s, h, lo);
+  }
 
   function placePages(pl) {
-    const a = P.meta.accent, out = [];
+    const out = [], top = 92, bottom = PH - 56;
     const mk = (cont) => { const p = { name: pl.titleKo || 'Place', els: [], place: pl }; header(p, 'DAY ' + pl.day, pl.titleKo + (cont ? ' (계속)' : ''), pl.nameEn); return p; };
-    let p = mk(false); out.push(p);
-    const top = 92, bottom = PH - 56, ph = pl.photos;
-    p.els.push(IMG('Hero photo', 'Photos', M, top, CW, 268, ph[0] || null));
-    let y = top + 268 + 12, rest = pl.body || '';
-    const rem = ph.slice(1, 5);
-    const bodyStyle = Object.assign({ name: 'Body' }, BODY);
-    const place = (zone) => { const r = fillZone(rest, zone, BODY); r.el.name = 'Body'; r.el.group = 'Body'; if (r.el.lines.length) p.els.push(r.el); rest = r.rest; return r; };
-    void bodyStyle;
-    if (rem.length === 1 || rem.length === 2) {
-      const fw = 215, fh = rem.length === 1 ? 150 : 128, gap = 10;
-      rem.forEach((id, i) => p.els.push(IMG('Photo ' + (i + 2), 'Photos', M + CW - fw, y + i * (fh + gap), fw, fh, id)));
-      const fb = y + rem.length * fh + (rem.length - 1) * gap;
-      place({ x: M, y, w: CW - fw - 14, h: fb - y });
-      y = fb + 12;
-      if (rest) place({ x: M, y, w: CW, h: bottom - y });
-    } else {
-      if (rem.length >= 3) {
-        const n = Math.min(3, rem.length), g = 10, w = (CW - g * (n - 1)) / n;
-        rem.slice(0, n).forEach((id, i) => p.els.push(IMG('Photo ' + (i + 2), 'Photos', M + i * (w + g), y, w, 112, id)));
-        y += 112 + 12;
-        if (rem[3]) { /* 5장째 사진은 계속 페이지에서 사용 */ }
-      }
-      place({ x: M, y, w: CW, h: bottom - y });
-    }
-    // 넘친 본문은 계속 페이지로
-    let guard = 0;
-    while (rest && guard++ < 6) {
+    const lay = fitPlace(pl);
+    let p = mk(false); out.push(p); p.els.push(...lay.els);
+    let rest = lay.rest, guard = 0;
+    while (rest && guard++ < 6) {                              // 넘친 본문은 계속 페이지로
       p = mk(true); out.push(p);
       let zy = top;
-      if (guard === 1 && ph.length >= 5) { p.els.push(IMG('Photo 5', 'Photos', M, top, CW, 200, ph[4])); zy = top + 212; }
-      const r = fillZone(rest, { x: M, y: zy, w: CW, h: bottom - zy }, BODY);
+      if (guard === 1 && pl.photos.length >= 5) { p.els.push(IMG('Photo 5', 'Photos', M, top, CW, 200, pl.photos[4])); zy = top + 212; }
+      const r = fillZone(rest, { x: M, y: zy, w: CW, h: bottom - zy }, lay.style);
       r.el.name = 'Body'; r.el.group = 'Body'; p.els.push(r.el); rest = r.rest;
     }
     return out;
