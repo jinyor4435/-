@@ -533,7 +533,7 @@
   const strip = (h) => String(h || '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
   async function commonsSearch(q) {
     const u = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=40&gsrsearch='
-      + encodeURIComponent(q + ' filetype:bitmap') + '&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=2400';
+      + encodeURIComponent(q + ' filetype:bitmap') + '&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=1920';
     const r = await fetch(u); if (!r.ok) throw new Error('검색 서버 응답 ' + r.status);
     const j = await r.json(), pages = Object.values((j.query && j.query.pages) || {});
     const out = pages.map((p) => {
