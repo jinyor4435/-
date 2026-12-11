@@ -1,0 +1,52 @@
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:13px/1.45 "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#222;background:#eceef1;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#fff;border-bottom:1px solid #dde0e5;gap:12px;flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:.18em;font-size:14px}
+.brand small{font-weight:400;letter-spacing:0;color:#888;margin-left:8px}
+.actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sep{width:1px;height:22px;background:#dde0e5;margin:0 4px}
+button{font:inherit;border:1px solid #c9ced6;background:#fff;border-radius:6px;padding:6px 11px;cursor:pointer}
+button:hover{background:#f4f6f8}
+button.primary{background:#1d2a44;color:#fff;border-color:#1d2a44}
+button.primary:hover{background:#2c3d63}
+button.ghost{border-color:transparent;color:#555}
+button.small{padding:2px 7px;font-size:12px}
+button:disabled{opacity:.5;cursor:default}
+main{flex:1;display:flex;min-height:0}
+#panel{width:440px;min-width:380px;overflow:auto;background:#fff;border-right:1px solid #dde0e5;padding:8px 12px 60px}
+#preview{flex:1;overflow:auto;position:relative}
+.pv-bar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:6px 16px;background:rgba(236,238,241,.92);backdrop-filter:blur(4px);color:#555}
+#pages{display:flex;flex-wrap:wrap;gap:18px;padding:12px 18px 60px;align-items:flex-start}
+.pg{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);position:relative}
+.pg canvas{display:block;width:100%;height:auto}
+.pg .tag{position:absolute;left:0;top:-17px;font-size:11px;color:#777}
+details{border:1px solid #e3e6ea;border-radius:8px;margin:8px 0;background:#fafbfc}
+summary{cursor:pointer;padding:9px 11px;font-weight:700;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"▸";display:inline-block;width:14px;color:#888}
+details[open]>summary:before{content:"▾"}
+.sec{padding:2px 11px 11px}
+label.f{display:block;margin:7px 0 0;font-size:12px;color:#666}
+label.f input,label.f textarea,label.f select{display:block;width:100%;margin-top:3px;font:inherit;padding:6px 8px;border:1px solid #cfd4db;border-radius:5px;background:#fff;color:#222}
+label.f textarea{resize:vertical}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.card{border:1px solid #dfe3e8;border-radius:8px;padding:9px;margin:9px 0;background:#fff}
+.card h4{margin:0 0 4px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.card h4 span{display:flex;gap:4px}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}
+.th{position:relative;width:64px;height:64px;border-radius:4px;overflow:hidden;background:#ddd;border:2px solid transparent}
+.th.hero{border-color:#e0394b}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th b{position:absolute;right:1px;top:1px;background:rgba(0,0,0,.6);color:#fff;border-radius:3px;font-size:11px;padding:0 4px;cursor:pointer}
+.th i{position:absolute;left:1px;bottom:1px;background:rgba(0,0,0,.6);color:#fff;border-radius:3px;font-size:10px;padding:0 4px;cursor:pointer;font-style:normal}
+.hint{font-size:11.5px;color:#888;margin:4px 0}
+.colors{display:flex;gap:6px;align-items:center;margin-top:5px;flex-wrap:wrap}
+.colors button{width:26px;height:26px;border-radius:50%;padding:0;border:2px solid #fff;box-shadow:0 0 0 1px #bbb}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2a44;color:#fff;padding:9px 16px;border-radius:8px;z-index:20;max-width:80vw;white-space:pre-line}
+#busy{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:30;display:flex;align-items:center;justify-content:center}
+#busy>div{background:#fff;padding:18px 24px;border-radius:10px;min-width:280px}
+.bar{height:6px;background:#e5e8ec;border-radius:3px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#1d2a44;transition:width .2s}
+@media(max-width:900px){main{flex-direction:column}#panel{width:100%;max-height:50vh}}

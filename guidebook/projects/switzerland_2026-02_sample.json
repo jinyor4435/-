@@ -1,0 +1,113 @@
+{
+ "meta": {
+  "region": "Switzerland",
+  "regionKo": "스위스",
+  "subtitle": "Art Meets the Alps",
+  "dates": "2026. 2. 1 – 2. 9",
+  "nights": "8박 9일",
+  "tagline": "아트어라운드와 함께 공간으로 읽는 유럽의 예술",
+  "badge": "부산/서울 출발 선택 가능",
+  "accent": "#1f78c1"
+ },
+ "days": [
+  {
+   "label": "Day 1",
+   "date": "2.1",
+   "dow": "SUN",
+   "lines": "말펜사 도착\n@ 공항 호텔 숙박"
+  },
+  {
+   "label": "Day 2",
+   "date": "2.2",
+   "dow": "MON",
+   "lines": "생모리츠 이동 (약 3시간) → 세간티니 미술관\n@ 다보스 숙박"
+  },
+  {
+   "label": "Day 3",
+   "date": "2.3",
+   "dow": "TUE",
+   "lines": "키르히너 미술관\n@ 다보스 숙박"
+  },
+  {
+   "label": "Day 4",
+   "date": "2.4",
+   "dow": "WED",
+   "lines": "7132 Therme 이동\n@ 7132 Therme 숙박"
+  },
+  {
+   "label": "Day 5",
+   "date": "2.5",
+   "dow": "THU",
+   "lines": "취리히 이동(약 2시간) → 취리히 시립미술관\n@ 취리히 숙박"
+  },
+  {
+   "label": "Day 6",
+   "date": "2.6",
+   "dow": "FRI",
+   "lines": "바젤 방문 → 바이엘러 재단 미술관\n@ 취리히 숙박"
+  },
+  {
+   "label": "Day 7",
+   "date": "2.7",
+   "dow": "SAT",
+   "lines": "로잔으로 이동(약 2시간 30분) → Villa le Lac\n말펜사 이동(약 3시간 30분)\n@ 공항 호텔 숙박"
+  },
+  {
+   "label": "Day 8",
+   "date": "2.8",
+   "dow": "SUN",
+   "lines": "최후의 만찬 (산타 마리아 델레 그라치에 성당)\nBrera 미술관"
+  },
+  {
+   "label": "Day 9",
+   "date": "2.9",
+   "dow": "MON",
+   "lines": "귀국"
+  }
+ ],
+ "places": [
+  {
+   "id": "kui1qkz",
+   "day": 2,
+   "titleKo": "알프스의 빛을 그린 화가의 성전",
+   "nameEn": "Segantini Museum",
+   "keywords": "",
+   "photos": [],
+   "body": "알프스의 대표 예술가 조반니 세간티니(Giovanni Segantini)의 작품을 한곳에 모은 세간티니 미술관은 장대한 돔 형태의 건물과 함께 생전 그가 바라보았던 자연의 빛을 그대로 담고 있습니다. 세간티니는 특유의 세밀한 붓질과 투명한 하늘빛 표현으로 알프스의 공기와 감성을 시각적으로 재현한 화가로, 그의 작품 세계를 가장 온전히 만날 수 있는 공간입니다.\n특히 ‘삶·죽음·자연’을 주제로 한 알프스 3부작은 이 미술관의 핵심으로, 웅장한 돔홀에서 작품이 전하는 서정적 울림이 더욱 깊게 다가옵니다. 미술관 주변의 생 모리츠 호수와 산맥 풍경은 작품 속 풍경과 자연스럽게 이어져 여행자들에게 시간과 공간이 연결되는 특별한 경험을 선사합니다."
+  },
+  {
+   "id": "fmhks7f",
+   "day": 3,
+   "titleKo": "알프스 속 현대미술의 빛 상자",
+   "nameEn": "Kirchner Museum Davos",
+   "keywords": "",
+   "photos": [],
+   "body": "다보스(Davos)에 위치한 키르히너 미술관은 표현주의 화가 에른스트 루트비히 키르히너의 작품 세계를 담은 현대적 미술관입니다. 기곤 & 가이어(Gigon/Guyer)가 설계한 유리 상자 형태의 건물은 알프스의 차가운 자연광을 내부로 끌어들여, 작품의 강렬한 색채와 선이 더욱 빛나도록 섬세하게 구성되었습니다. 베를린 시절의 역동적인 도시 풍경부터 다보스에서의 평온한 삶을 담은 후기 작품까지, 키르히너의 변화와 감정을 한눈에 따라갈 수 있다는 점이 큰 매력입니다."
+  },
+  {
+   "id": "fksm4wg",
+   "day": 4,
+   "titleKo": "발스의 돌과 빛이 만든 성소",
+   "nameEn": "7132 Thermal Baths",
+   "keywords": "페터 춤토르, 석재, 온천 건축",
+   "photos": [],
+   "body": ""
+  },
+  {
+   "id": "0bigp6t",
+   "day": 5,
+   "titleKo": "스위스 최대의 미술 아카이브",
+   "nameEn": "Kunsthaus Zürich",
+   "keywords": "",
+   "photos": [],
+   "body": ""
+  }
+ ],
+ "premium": {
+  "on": true,
+  "title": "7132 THERME VALS",
+  "desc": "피터 춤토르의 대표작, 건축 그 자체가 감각이 되는 공간에서의 하룻밤\n자연 · 재료 · 빛이 하나로 어우러진 특별한 체류 경험을 제공합니다",
+  "photo": null
+ },
+ "coverPhoto": null
+}

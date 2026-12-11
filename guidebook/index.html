@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아트어라운드 가이드북 메이커</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">ART AROUND <small>가이드북 메이커</small></div>
+  <div class="actions">
+    <button id="btnNew" class="ghost">새 프로젝트</button>
+    <button id="btnSample" class="ghost">샘플 불러오기</button>
+    <button id="btnSave" class="ghost">프로젝트 저장(.json)</button>
+    <button id="btnLoad" class="ghost">불러오기</button>
+    <input id="fileLoad" type="file" accept=".json" hidden>
+    <span class="sep"></span>
+    <button id="btnPdf">PDF 내보내기</button>
+    <button id="btnPsd" class="primary">PSD 내보내기 (레이어 유지)</button>
+  </div>
+</header>
+
+<main>
+  <aside id="panel"></aside>
+  <section id="preview">
+    <div class="pv-bar">
+      <span id="pageCount"></span>
+      <label>확대 <input id="zoom" type="range" min="40" max="140" value="80"></label>
+    </div>
+    <div id="pages"></div>
+  </section>
+</main>
+
+<div id="toast" hidden></div>
+<div id="busy" hidden><div><b id="busyMsg">처리 중…</b><div class="bar"><i id="busyBar"></i></div></div></div>
+
+<script src="js/vendor/ag-psd.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
