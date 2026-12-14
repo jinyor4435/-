@@ -759,8 +759,29 @@ ${pl.body ? '[기존 초안 — 이를 다듬어 확장]\n' + pl.body : ''}
 
   $('#zoom').addEventListener('input', renderPreview);
   $('#btnPsd').onclick = exportPSD; $('#btnPdf').onclick = exportPDF;
-  $('#btnNew').onclick = () => { if (confirm('현재 프로젝트를 지우고 새로 시작할까요? (저장하지 않은 내용은 사라집니다)')) { P = blankProject(); renderPanel(); scheduleRender(); } };
-  $('#btnSample').onclick = () => { if (confirm('스위스 샘플로 바꿀까요? 현재 내용은 사라집니다.')) { P = sampleProject(); renderPanel(); scheduleRender(); } };
+  /** 앱 안에서 띄우는 선택창 (게시 화면에서는 브라우저 기본 확인창이 막혀 있다) */
+  function askChoice(msg, options) {
+    return new Promise((res) => {
+      $('#dlgMsg').textContent = msg;
+      const box = $('#dlgBtns'); box.innerHTML = '';
+      options.concat([{ label: '취소', value: null }]).forEach((o) => {
+        const b = document.createElement('button'); b.textContent = o.label; if (o.primary) b.className = 'primary';
+        b.onclick = () => { $('#dlg').hidden = true; res(o.value); }; box.appendChild(b);
+      });
+      $('#dlg').hidden = false;
+    });
+  }
+  const resetTo = (proj) => { P = proj; renderPanel(); scheduleRender(); };
+  $('#btnNew').onclick = async () => {
+    if (await askChoice('현재 프로젝트를 지우고 새로 시작할까요?\n(저장하지 않은 내용은 사라집니다)', [{ label: '새로 시작', value: true, primary: true }])) resetTo(blankProject());
+  };
+  $('#btnSample').onclick = async () => {
+    const opts = [];
+    if (PRESET0) opts.push({ label: '시모세 (사진 포함)', value: 'preset', primary: true });
+    opts.push({ label: '스위스 (사진 없음)', value: 'swiss', primary: !PRESET0 });
+    const v = await askChoice('샘플을 불러올까요? 현재 내용은 사라집니다.', opts);
+    if (v === 'preset') resetTo(JSON.parse(JSON.stringify(PRESET0))); else if (v === 'swiss') resetTo(sampleProject());
+  };
   $('#btnSave').onclick = () => download(new Blob([JSON.stringify(P, null, 1)], { type: 'application/json' }), `${fileBase()}_project.json`);
   $('#btnLoad').onclick = () => $('#fileLoad').click();
   $('#fileLoad').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { P = JSON.parse(await f.text()); await restorePhotos(); renderPanel(); scheduleRender(); toast('프로젝트를 불러왔습니다. (사진은 이 브라우저에 저장된 것만 복원됩니다)'); } catch (err) { toast('불러오기 실패: ' + err.message); } };
@@ -769,6 +790,7 @@ ${pl.body ? '[기존 초안 — 이를 다듬어 확장]\n' + pl.body : ''}
   window.GB = { commonsSearch, takeCommons, autoFillPhotos,  get P() { return P; }, set P(v) { P = v; }, sampleProject, renderPreview, exportPSD, buildPages, addFiles, renderPanel, photos };
 
   /* ------------------------------------------------------------------ 전체화면 뷰어 */
+  const PRESET0 = window.__PRESET__ ? JSON.parse(JSON.stringify(window.__PRESET__.project)) : null;
   let vw = 0;
   async function showViewer(k) {
     const pages = window.__pages || buildPages(); vw = Math.max(0, Math.min(pages.length - 1, k));

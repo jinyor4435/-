@@ -67,3 +67,7 @@ label.f textarea{resize:vertical}
 #vwCanvas canvas{box-shadow:0 4px 24px rgba(0,0,0,.5);background:#fff}
 .preview-only #btnPdf,.preview-only #btnPsd,.preview-only #btnSave,.preview-only #btnLoad,.preview-only #btnNew,.preview-only #btnSample,.preview-only [data-act=pick],.preview-only [data-act=autophoto],.preview-only [data-act=ai]{display:none}
 .web-mode [data-act=pick],.web-mode [data-act=autophoto],.web-mode .only-file{display:none}
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:50;display:flex;align-items:center;justify-content:center}
+.dl{background:#fff;border-radius:10px;padding:20px 22px;min-width:300px;max-width:90vw}
+.dl p{margin:0 0 14px;white-space:pre-line;font-weight:700}
+#dlgBtns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
