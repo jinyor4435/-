@@ -352,7 +352,7 @@
 
   function placePages(pl) {
     const out = [], top = 92, bottom = PH - 56;
-    const mk = (cont) => { const p = { name: pl.titleKo || 'Place', els: [], place: pl }; header(p, 'DAY ' + pl.day, pl.titleKo + (cont ? ' (계속)' : ''), pl.nameEn); return p; };
+    const mk = (cont) => { const p = { name: pl.titleKo || 'Place', els: [], place: pl }; header(p, pl.day ? 'DAY ' + pl.day : 'INFO', pl.titleKo + (cont ? ' (계속)' : ''), pl.nameEn); return p; };
     const lay = fitPlace(pl);
     let p = mk(false); out.push(p); p.els.push(...lay.els);
     let rest = lay.rest, guard = 0;
@@ -379,7 +379,7 @@
 
   function buildPages() {
     const pages = [coverPage(), itineraryPage()];
-    const sorted = P.places.map((x, i) => ({ x, i })).sort((u, v) => (Number(u.x.day) - Number(v.x.day)) || (u.i - v.i)).map((o) => o.x);
+    const sorted = P.places.map((x, i) => ({ x, i })).sort((u, v) => ((Number(u.x.day) || 99) - (Number(v.x.day) || 99)) || (u.i - v.i)).map((o) => o.x);
     sorted.forEach((pl) => pages.push(...placePages(pl)));
     const cp = creditsPage(); if (cp) pages.push(cp);
     pages.forEach((pg, i) => { pg.no = i + 1; if (i >= 1) footer(pg, i + 1); });
@@ -690,7 +690,7 @@ ${pl.body ? '[기존 초안 — 이를 다듬어 확장]\n' + pl.body : ''}
       <button data-act="dayadd">+ 일차 추가</button>`);
     h += sec('places', '③ 장소 페이지', `<button data-act="autophoto" style="margin-bottom:6px">✨ 빈 장소에 대표 사진 자동 선정</button><div class="hint">Wikimedia Commons에서 라이선스·해상도·가로형 기준으로 골라 넣습니다. 장소명이 영문 정식 명칭일수록 정확합니다. 반드시 눈으로 확인하세요.</div>
       ${P.places.map((p, i) => `<div class="card"><h4>${esc(p.titleKo || '새 장소')} <span><button class="small" data-act="plup" data-i="${i}">↑</button><button class="small" data-act="pldown" data-i="${i}">↓</button><button class="small" data-act="pldel" data-i="${i}">삭제</button></span></h4>
-        <div class="row" style="align-items:flex-end"><div style="flex:0 0 70px">${fld('일차(숫자)', `places.${i}.day`, { type: 'number' })}</div>${fld('한글 제목', `places.${i}.titleKo`)}</div>
+        <div class="row" style="align-items:flex-end"><div style="flex:0 0 70px">${fld('일차(0=안내)', `places.${i}.day`, { type: 'number' })}</div>${fld('한글 제목', `places.${i}.titleKo`)}</div>
         ${fld('영문 장소명', `places.${i}.nameEn`)}${fld('AI에 알려줄 키워드/메모', `places.${i}.keywords`, { ph: '건축가, 대표 작품, 꼭 언급할 내용' })}
         ${fld('본문', `places.${i}.body`, { area: 7 })}
         <div style="display:flex;gap:6px;margin-top:6px"><button data-act="ai" data-i="${i}">✨ AI로 본문 초안</button><span class="hint" style="align-self:center">${(p.body || '').length}자</span></div>
