@@ -381,7 +381,7 @@
     const pages = [coverPage(), itineraryPage()];
     const sorted = P.places.map((x, i) => ({ x, i })).sort((u, v) => ((u.x.front ? -1 : (Number(u.x.day) || 99)) - (v.x.front ? -1 : (Number(v.x.day) || 99))) || (u.i - v.i)).map((o) => o.x);
     sorted.forEach((pl) => pages.push(...placePages(pl)));
-    const cp = creditsPage(); if (cp) pages.push(cp);
+    const cp = P.meta.noCredits ? null : creditsPage(); if (cp) pages.push(cp);
     pages.forEach((pg, i) => { pg.no = i + 1; if (i >= 1) footer(pg, i + 1); });
     return pages;
   }
