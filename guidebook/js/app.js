@@ -531,10 +531,23 @@
   }
   const fileBase = () => (P.meta.region || 'guidebook').replace(/[^\w가-힣-]+/g, '_');
 
+  // 인쇄 해상도 검사: 사진이 지면에 놓인 크기 기준 유효 dpi (cover 확대 기준)
+  const PRINT_MIN_DPI = 200;
+  function lowRes(pg) {
+    const r = [];
+    (pg.els || []).forEach((el) => {
+      if (el.t !== 'img' || !el.id) return; const ph = photos.get(el.id); if (!ph) return;
+      const dpi = Math.round(72 / Math.max(el.w / ph.w, el.h / ph.h));
+      if (dpi < PRINT_MIN_DPI) r.push({ id: el.id, dpi });
+    });
+    return r;
+  }
+  function lowResAll(pages) { return pages.flatMap((pg, i) => lowRes(pg).map((x) => ({ ...x, page: i + 1 }))); }
   async function exportPSD() {
     try {
       await renderPreview();
       const pages = window.__pages, s = settings.dpi / 72, files = [];
+      { const lr = lowResAll(pages); if (lr.length) toast(`⚠ 저해상도 사진 ${lr.length}장 (인쇄 ${PRINT_MIN_DPI}dpi 미만): ${lr.map((x) => x.page + '쪽 ' + x.dpi + 'dpi').join(', ')}`); }
       for (let i = 0; i < pages.length; i++) {
         busy(`PSD 만드는 중… ${i + 1}/${pages.length}`, i / pages.length); await tick();
         const doc = groupsOf(pages[i], s);
@@ -553,6 +566,7 @@
     try {
       await renderPreview();
       const pages = window.__pages, s = 200 / 72, jp = [];
+      { const lr = lowResAll(pages); if (lr.length) toast(`⚠ 저해상도 사진 ${lr.length}장 (인쇄 ${PRINT_MIN_DPI}dpi 미만): ${lr.map((x) => x.page + '쪽 ' + x.dpi + 'dpi').join(', ')}`); }
       for (let i = 0; i < pages.length; i++) {
         busy(`PDF 만드는 중… ${i + 1}/${pages.length}`, i / pages.length); await tick();
         const c = renderPage(pages[i], s), blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92));
@@ -797,7 +811,7 @@ ${pl.body ? '[기존 초안 — 이를 다듬어 확장]\n' + pl.body : ''}
     const v = $('#viewer'); v.hidden = false;
     const c = renderPage(pages[vw], 2.2); c.style.maxHeight = 'calc(100vh - 90px)'; c.style.maxWidth = '94vw'; c.style.width = 'auto'; c.style.height = 'auto';
     const box = $('#vwCanvas'); box.innerHTML = ''; box.appendChild(c);
-    $('#vwInfo').textContent = `${vw + 1} / ${pages.length}  ·  ${pages[vw].name}`;
+    { const lr = lowRes(pages[vw]); $('#vwInfo').textContent = `${vw + 1} / ${pages.length}  ·  ${pages[vw].name}` + (lr.length ? `  ·  ⚠ 저해상도 ${lr.map((x) => x.dpi + 'dpi').join(', ')}` : '  ·  ✓ 인쇄 해상도'); }
   }
   $('#btnView').onclick = () => showViewer(0);
   $('#vwPrev').onclick = () => showViewer(vw - 1); $('#vwNext').onclick = () => showViewer(vw + 1);

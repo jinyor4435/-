@@ -1,21 +1,11 @@
 {
- "k_cover": "im-004-008.jpg",
- "k_dxcc": "im-014-086.jpg",
- "k_kiri1": "im-014-087.jpg",
- "k_kiri2": "im-015-094.jpg",
- "k_kiri3": "im-017-172.jpg",
- "k_itc1": "im-015-095.jpg",
- "k_itc2": "im-015-096.jpg",
- "k_mark1": "im-015-099.jpg",
- "k_mark2": "im-015-100.jpg",
- "k_mark3": "im-020-288.jpg",
- "k_hotel1": "im-026-328.jpg",
- "k_hotel2": "im-026-330.jpg",
- "k_hotel3": "im-026-331.jpg",
- "k_genba": "im-019-242.jpg",
  "k_weather": "weather_graphic.png",
  "k_gsafety": "g_safety.png",
  "k_gcontacts": "g_contacts.png",
  "k_gentry": "g_entry.png",
- "k_manner": "safety_japan_manner.png"
+ "k_manner": "safety_japan_manner.png",
+ "k_cover": "hq_accom.jpg",
+ "k_accom": "hq_accom.jpg",
+ "k_dxcc": "hq_dxcc.jpg",
+ "k_ghotel": "g_hotel.png"
 }

@@ -54,11 +54,7 @@
    "titleKo": "지역 특산물의 브랜드화와 체험·관광 연계",
    "nameEn": "Kirishima Shuzo Factory Garden",
    "keywords": "지역특산물 브랜드화 및 제조·체험·관광 연계모델 벤치마킹",
-   "photos": [
-    "k_kiri1",
-    "k_kiri2",
-    "k_kiri3"
-   ],
+   "photos": [],
    "body": "기리시마 주조 직영 시설인 ‘쇼추노사토 기리시마 팩토리 가든’에는 소주 공장 견학 시설 ‘KIRISHIMA WALK FACTORY’가 있습니다. 견학은 1일 5회, 약 60분이며 사전 예약이 필요합니다. 이번 연수는 견학 예약이 확정되었고, 고구마 시식과 소주 시음도 가능합니다.\n지역 특산물을 브랜드로 키우고, 제조·체험·관광으로 연결하는 사업 모델을 벤치마킹합니다. 지역 대학·기업의 협력 프로그램을 기획할 때 참고할 아이디어를 찾는 것이 목표입니다.\n주의 이 시설은 가고시마현이 아닌 미야자키현 미야코노조시에 있어 당일 전용차량으로 이동합니다. 구간 소요시간은 방문처 확정 후 별도 안내됩니다. 시음 시에는 운전·귀가 일정과 건강 상태를 고려해 무리하지 않습니다.\n주소 미야자키현 미야코노조시 시비타초 5480 · www.kirishima.co.jp"
   },
   {
@@ -67,10 +63,7 @@
    "titleKo": "지역 기업의 DX와 AI, 실무 교육을 지원하는 거점",
    "nameEn": "Kagoshima Industrial Technology Center",
    "keywords": "",
-   "photos": [
-    "k_itc1",
-    "k_itc2"
-   ],
+   "photos": [],
    "body": "가고시마현 공업기술센터는 가고시마현 소속 공업기술 지원기관으로, 기술 상담·의뢰 시험·연구개발로 현 내 기업을 지원합니다. 설비 약 140종, 분석 약 120항목을 갖추고 있으며 기획지원부·식품화학부·생산기술부·시라스연구개발실로 구성됩니다. 제조기업 DX 추진 연구회와 디지털 기술 세미나도 운영합니다.\n공공기관이 지역 기업의 DX·AI 도입을 지원하는 방식과 교육 연계 사례를 조사합니다. 이날 오후 실무회의에서 다룰 산학공동 프로젝트와 지역 적용 방안의 기초 자료를 확보하는 것이 목표입니다. 방문은 확정되었습니다.\n주소 기리시마시 하야토초 오다 1445-1 · www.kagoshima-it.go.jp"
   },
   {
@@ -79,9 +72,7 @@
    "titleKo": "현장의 업무혁신을 돕는 겐바 서포트",
    "nameEn": "Genba Support",
    "keywords": "",
-   "photos": [
-    "k_genba"
-   ],
+   "photos": [],
    "body": "㈜겐바 서포트(株式会社現場サポート)는 2005년에 설립된 가고시마시 본사의 건설업 특화 IT 기업입니다. 건설 현장 정보공유 시스템 등 패키지 소프트웨어와 클라우드를 개발·제공하며, 누적 약 10만 현장 이상에서 사용되고 있습니다.\n지역 기업의 현장에 DX가 적용되는 방식과 업무 혁신 사례를 확인하고, 이어지는 연수 실무회의(AI·DX 교육, 산학공동 프로젝트)의 논의 자료로 활용합니다. 방문은 현재 협의 중이며 확정 시 안내됩니다.\n주소 가고시마시 다케 1-35-4 · www.genbasupport.com"
   },
   {
@@ -90,24 +81,37 @@
    "titleKo": "지역 창업과 문화산업의 거점, 공간 활용을 보다",
    "nameEn": "MARK MEIZAN",
    "keywords": "",
-   "photos": [
-    "k_mark1",
-    "k_mark2",
-    "k_mark3"
-   ],
+   "photos": [],
    "body": "마크 메이잔(mark MEIZAN)은 2019년 2월 가고시마시가 개설한 크리에이티브 인재 육성·창업 지원 시설입니다. 1층 교류 공간·갤러리, 2층 유틸리티 스튜디오·테스트 키친 등으로 구성되며, 지자체와 민간이 함께 운영(BEYOND 가고시마)합니다.\n지역 창업·문화산업 거점의 공간 활용 환경을 현장에서 견학하고, 대학의 창업·문화산업 지원 공간을 조성할 때 참고할 사례를 확보합니다. 방문은 현재 협의 중이며 확정 시 안내됩니다.\n주소 가고시마시 메이잔초 9-15 · TEL +81-99-227-1214 · mark-meizan.io"
+  },
+  {
+   "id": "h1info",
+   "day": 0,
+   "titleKo": "숙소 안내 · 시로야마 호텔 가고시마",
+   "nameEn": "Shiroyama Hotel Kagoshima",
+   "keywords": "",
+   "photos": [],
+   "body": "가고시마 시가지와 사쿠라지마를 내려다보는 높은 지대의 호텔로, 3박 연속 투숙하는 이동 거점입니다. 교직원 7명이 2인 1실로 묵고 1인실 1개 룸이 배정됩니다.\n주소 가고시마시 신쇼인초 41-1 (鹿児島市新照院町41-1) · 전화 +81-99-224-2211\n이용 정보 체크인 15:00 / 체크아웃 11:00. JR 가고시마중앙역에서 차량 약 10분입니다. 연수 일정상 4일차는 07:00 조식 후 체크아웃합니다.\n이용 안내 입실 즉시 비상구와 소화기 위치를 확인하고, 객실 문 잠금장치를 점검해 주세요. 귀중품은 객실 금고나 프런트에 보관합니다. 객실 타입과 이용 시설은 확정 시 호텔에서 최종 안내됩니다."
+  },
+  {
+   "id": "h2fac",
+   "day": 0,
+   "titleKo": "호텔 시설 안내",
+   "nameEn": "Hotel Facilities",
+   "keywords": "",
+   "photos": [
+    "k_ghotel"
+   ],
+   "body": "주요 시설 전망 노천온천 ‘사쓰마노유’, 레스토랑·베이커리·바 라운지, 피트니스, 사쓰마야키 갤러리가 있습니다. 조식은 2~4일차에 호텔식으로 제공됩니다.\n기타·편의 시설 스파와 마사지, 쇼핑 공간이 있고 공용 구역과 객실에서 무료 Wi-Fi를 쓸 수 있습니다. 프런트는 24시간 운영되며 주차장은 유료입니다. 이 부분은 예약 사이트 정보 기준이라 운영 여부와 요금은 호텔에 확인이 필요합니다.\n이용 팁 대욕장은 몸을 씻고 입욕하며, 음주 직후나 몸이 좋지 않을 때는 이용을 삼갑니다. 바닥이 미끄러우니 이동 시 주의하세요. 피트니스 이용 조건은 객실 타입에 따라 다를 수 있습니다."
   },
   {
    "id": "42b1d43",
    "day": 0,
-   "titleKo": "숙소 · 항공 · 식사 안내",
-   "nameEn": "Accommodation & Flights",
+   "titleKo": "항공 · 차량 · 식사 안내",
+   "nameEn": "Flights, Transfers & Meals",
    "keywords": "",
-   "photos": [
-    "k_hotel2",
-    "k_hotel3"
-   ],
-   "body": "항공 에어부산 BX9627 부산(김해) 15:55 출발 → 가고시마 17:15 도착 / BX9628 가고시마 18:35 출발 → 부산 19:40 도착. 12/20 김해국제공항 미팅은 13:50, 12/23 가고시마공항 출국 수속은 16:30입니다.\n숙소 시로야마 호텔 가고시마 (가고시마시 신쇼인초 41-1, +81-99-224-2211) 3박, 2인 1실(1인실 1개). 체크인 15:00 / 체크아웃 11:00, JR 가고시마중앙역에서 차량 약 10분이며 사쿠라지마를 내려다보는 높은 지대에 있습니다. 전망 노천온천, 레스토랑, 바 라운지 등을 갖추고 있습니다.\n차량 10인승 전용차량·기사와 현지 가이드가 공항 픽업부터 샌딩까지 전 일정을 동행합니다. 식사 1일차 조·중식은 개별, 석식 현지식 / 2~3일차 조식 호텔식, 중·석식 현지식 / 4일차 조식 호텔식, 중식 현지식(석식 없음). 알레르기·식이 제한은 출발 전에 미리 알려 주세요."
+   "photos": [],
+   "body": "항공 에어부산 BX9627 부산(김해) 15:55 출발 → 가고시마 17:15 도착 / BX9628 가고시마 18:35 출발 → 부산 19:40 도착. 12/20 김해국제공항 미팅은 13:50, 12/23 가고시마공항 출국 수속은 16:30입니다.\n차량 10인승 전용차량·기사와 현지 가이드가 공항 픽업부터 샌딩까지 전 일정을 동행합니다. 운행은 12/20 가고시마공항 도착부터 12/23 공항 출발 전까지이며, 공항 이동과 방문기관 이동, 식사 장소 이동에 이용합니다.\n일자별 이동 1일차 공항 → 호텔 / 2일차 호텔 → DX 커넥트 센터 → 기리시마 주조(미야자키현) → 호텔 / 3일차 호텔 → 공업기술센터(하야토) → 겐바 서포트 → 호텔 / 4일차 호텔 → 마크 메이잔 → 공항. 구간별 소요 시간은 방문처 확정 후 별도 안내됩니다.\n식사 1일차 조·중식은 개별, 석식은 현지식 / 2~3일차 조식 호텔식, 중·석식 현지식 / 4일차 조식 호텔식, 중식 현지식(석식 없음). 알레르기와 식이 제한은 출발 전에 미리 알려 주세요."
   },
   {
    "id": "w1a2b3c",
@@ -170,108 +174,10 @@
   "on": true,
   "title": "SHIROYAMA HOTEL KAGOSHIMA",
   "desc": "3박 연속 숙박 · 2인 1실 (1인실 1개)\nShinsyouin 41-1, Kagoshima City · +81-99-2242211",
-  "photo": "k_hotel1"
+  "photo": null
  },
  "coverPhoto": "k_cover",
  "credits": {
-  "k_cover": {
-   "title": "im-004-008.jpg",
-   "artist": "㈜르뮤제 제안서 수록 이미지",
-   "license": "내부 검토용 · 사용 권한 확인 필요",
-   "page": "제안서 p.4",
-   "where": "가고시마 시가지와 사쿠라지마"
-  },
-  "k_dxcc": {
-   "title": "im-014-086.jpg",
-   "artist": "㈜르뮤제 제안서 수록 이미지",
-   "license": "내부 검토용 · 사용 권한 확인 필요",
-   "page": "제안서 p.14",
-   "where": "가고시마 DX 커넥트 센터"
-  },
-  "k_kiri1": {
-   "title": "im-014-087.jpg",
-   "artist": "㈜르뮤제 제안서 수록 이미지",
-   "license": "내부 검토용 · 사용 권한 확인 필요",
-   "page": "제안서 p.14",
-   "where": "기리시마 주조 팩토리 가든"
-  },
-  "k_kiri2": {
-   "title": "im-015-094.jpg",
-   "artist": "㈜르뮤제 제안서 수록 이미지",
-   "license": "내부 검토용 · 사용 권한 확인 필요",
-   "page": "제안서 p.15",
-   "where": "기리시마 주조 팩토리 가든"
-  },
-  "k_kiri3": {
-   "title": "im-017-172.jpg",
-   "artist": "㈜르뮤제 제안서 수록 이미지",
-   "license": "내부 검토용 · 사용 권한 확인 필요",
-   "page": "제안서 p.17",
-   "where": "기리시마 주조 팩토리 가든"
-  },
-  "k_itc1": {
-   "title": "im-015-095.jpg",
-   "artist": "㈜르뮤제 제안서 수록 이미지",
-   "license": "내부 검토용 · 사용 권한 확인 필요",
-   "page": "제안서 p.15",
-   "where": "가고시마현 공업기술센터"
-  },
-  "k_itc2": {
-   "title": "im-015-096.jpg",
-   "artist": "㈜르뮤제 제안서 수록 이미지",
-   "license": "내부 검토용 · 사용 권한 확인 필요",
-   "page": "제안서 p.15",
-   "where": "가고시마현 공업기술센터"
-  },
-  "k_mark1": {
-   "title": "im-015-099.jpg",
-   "artist": "㈜르뮤제 제안서 수록 이미지",
-   "license": "내부 검토용 · 사용 권한 확인 필요",
-   "page": "제안서 p.15",
-   "where": "마크 메이잔"
-  },
-  "k_mark2": {
-   "title": "im-015-100.jpg",
-   "artist": "㈜르뮤제 제안서 수록 이미지",
-   "license": "내부 검토용 · 사용 권한 확인 필요",
-   "page": "제안서 p.15",
-   "where": "마크 메이잔"
-  },
-  "k_mark3": {
-   "title": "im-020-288.jpg",
-   "artist": "㈜르뮤제 제안서 수록 이미지",
-   "license": "내부 검토용 · 사용 권한 확인 필요",
-   "page": "제안서 p.20",
-   "where": "마크 메이잔"
-  },
-  "k_hotel1": {
-   "title": "im-026-328.jpg",
-   "artist": "㈜르뮤제 제안서 수록 이미지",
-   "license": "내부 검토용 · 사용 권한 확인 필요",
-   "page": "제안서 p.26",
-   "where": "시로야마 호텔 가고시마"
-  },
-  "k_hotel2": {
-   "title": "im-026-330.jpg",
-   "artist": "㈜르뮤제 제안서 수록 이미지",
-   "license": "내부 검토용 · 사용 권한 확인 필요",
-   "page": "제안서 p.26",
-   "where": "시로야마 호텔 가고시마"
-  },
-  "k_hotel3": {
-   "title": "im-026-331.jpg",
-   "artist": "㈜르뮤제 제안서 수록 이미지",
-   "license": "내부 검토용 · 사용 권한 확인 필요",
-   "page": "제안서 p.26",
-   "where": "시로야마 호텔 가고시마"
-  },
-  "k_genba": {
-   "title": "im-019-242.jpg",
-   "artist": "㈜르뮤제 제안서 수록 이미지",
-   "license": "내부 검토용 · 사용 권한 확인 필요",
-   "page": "제안서 p.19",
-   "where": "겐바 서포트"
-  },
   "k_manner": {
    "title": "일본 주의사항 안내 이미지",
    "artist": "㈜르뮤제 제공",
@@ -306,6 +212,37 @@
    "license": "제안서 내용 기반",
    "page": "",
    "where": "안내 그래픽"
+  },
+  "k_cover": {
+   "title": "Kagoshima City from Mount Shiroyama",
+   "artist": "そらみみ",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Kagoshima_City_from_Mount_Shiroyama.JPG",
+   "src": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Kagoshima_City_from_Mount_Shiroyama.JPG",
+   "where": "가고시마 시가지와 사쿠라지마"
+  },
+  "k_accom": {
+   "title": "Kagoshima City from Mount Shiroyama",
+   "artist": "そらみみ",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Kagoshima_City_from_Mount_Shiroyama.JPG",
+   "src": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Kagoshima_City_from_Mount_Shiroyama.JPG",
+   "where": "시로야마에서 본 가고시마"
+  },
+  "k_dxcc": {
+   "title": "Gate, Kagoshima University Faculty of Engineering - May 20, 2018",
+   "artist": "ayustety",
+   "license": "CC BY-SA 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Gate,_Kagoshima_University_Faculty_of_Engineering_-_May_20,_2018.jpg",
+   "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Gate%2C_Kagoshima_University_Faculty_of_Engineering_-_May_20%2C_2018.jpg/3840px-Gate%2C_Kagoshima_University_Faculty_of_Engineering_-_May_20%2C_2018.jpg",
+   "where": "가고시마대학 공학부 정문"
+  },
+  "k_ghotel": {
+   "title": "g_hotel.png",
+   "artist": "자체 제작",
+   "license": "제안서·예약 사이트 정보 기반",
+   "page": "",
+   "where": "호텔 시설 안내"
   }
  }
 }
