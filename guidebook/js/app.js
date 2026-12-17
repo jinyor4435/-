@@ -381,7 +381,7 @@
     const pages = [coverPage(), itineraryPage()];
     const sorted = P.places.map((x, i) => ({ x, i })).sort((u, v) => ((u.x.front ? -1 : (Number(u.x.day) || 99)) - (v.x.front ? -1 : (Number(v.x.day) || 99))) || (u.i - v.i)).map((o) => o.x);
     sorted.forEach((pl) => pages.push(...placePages(pl)));
-    const cp = P.meta.noCredits ? null : creditsPage(); if (cp) pages.push(cp);
+    const cp = P.meta.showCredits ? creditsPage() : null; if (cp) pages.push(cp);
     pages.forEach((pg, i) => { pg.no = i + 1; if (i >= 1) footer(pg, i + 1); });
     return pages;
   }
@@ -694,7 +694,7 @@ ${pl.body ? '[기존 초안 — 이를 다듬어 확장]\n' + pl.body : ''}
       <div class="row">${fld('지역명 (영문, 표지·머리글)', 'meta.region')}${fld('지역명 (한글)', 'meta.regionKo')}</div>
       ${fld('부제', 'meta.subtitle')}
       <div class="row">${fld('날짜', 'meta.dates')}${fld('기간', 'meta.nights')}</div>
-      ${fld('일정표 한 줄 소개', 'meta.tagline')}${fld('일정표 상단 배지 (선택)', 'meta.badge')}
+      ${fld('일정표 한 줄 소개', 'meta.tagline')}${fld('일정표 상단 배지 (선택)', 'meta.badge')}<label class="f"><span><input type="checkbox" data-bc="meta.showCredits" ${m.showCredits ? 'checked' : ''} style="display:inline;width:auto"> 마지막에 사진 출처(Photo Credits) 페이지 넣기</span></label>
       <label class="f">포인트 컬러<div class="colors"><input type="color" data-b="meta.accent" value="${esc(m.accent)}" style="width:44px;height:28px;padding:0">${themes}</div></label>
       <label class="f">표지 사진<input type="file" accept="image/*" data-act="coverFile"></label>
       ${P.coverPhoto ? photoThumbs([P.coverPhoto], { attr: 'data-own="cover"' }) : ''}`);
