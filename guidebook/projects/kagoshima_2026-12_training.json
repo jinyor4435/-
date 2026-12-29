@@ -89,7 +89,9 @@
    "titleKo": "숙소 안내 · 시로야마 호텔 가고시마",
    "nameEn": "Shiroyama Hotel Kagoshima",
    "keywords": "",
-   "photos": [],
+   "photos": [
+    "k_hotel"
+   ],
    "body": "가고시마 시가지와 사쿠라지마를 내려다보는 높은 지대의 호텔로, 3박 연속 투숙하는 이동 거점입니다. 교직원 7명이 2인 1실로 묵고 1인실 1개 룸이 배정됩니다.\n주소 가고시마시 신쇼인초 41-1 (鹿児島市新照院町41-1) · 전화 +81-99-224-2211\n이용 정보 체크인 15:00 / 체크아웃 11:00. JR 가고시마중앙역에서 차량 약 10분입니다. 연수 일정상 4일차는 07:00 조식 후 체크아웃합니다.\n이용 안내 입실 즉시 비상구와 소화기 위치를 확인하고, 객실 문 잠금장치를 점검해 주세요. 귀중품은 객실 금고나 프런트에 보관합니다. 객실 타입과 이용 시설은 확정 시 호텔에서 최종 안내됩니다."
   },
   {
@@ -173,7 +175,7 @@
   "on": true,
   "title": "SHIROYAMA HOTEL KAGOSHIMA",
   "desc": "3박 연속 숙박 · 2인 1실 (1인실 1개)\nShinsyouin 41-1, Kagoshima City · +81-99-2242211",
-  "photo": null
+  "photo": "k_hotel"
  },
  "coverPhoto": "k_cover",
  "credits": {
@@ -242,6 +244,14 @@
    "license": "제안서·예약 사이트 정보 기반",
    "page": "",
    "where": "호텔 시설 안내"
+  },
+  "k_hotel": {
+   "title": "Shiroyama Kanko Hotel",
+   "artist": "STA3816",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Shiroyama_Kanko_Hotel.jpg",
+   "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Shiroyama_Kanko_Hotel.jpg/1920px-Shiroyama_Kanko_Hotel.jpg",
+   "where": "시로야마 호텔 가고시마 외관"
   }
  }
 }
