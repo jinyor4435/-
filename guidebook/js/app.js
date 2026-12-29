@@ -588,6 +588,7 @@
       const ii = p.imageinfo && p.imageinfo[0]; if (!ii || !/^image\/(jpeg|png)$/.test(ii.mime)) return null;
       const md = ii.extmetadata || {}, lic = strip(md.LicenseShortName && md.LicenseShortName.value);
       if (!OK_LIC.test(lic) || /NC|ND/.test(lic)) return null;
+      if (ii.width < 1400) return null;                                   // 인쇄 200dpi 미만(가로 7in 기준) 제외
       const title = p.title.replace(/^File:/, '').replace(/\.\w+$/, '');
       const thumb = ii.thumburl || ii.url, small = /\/\d+px-/.test(thumb) ? thumb.replace(/\/\d+px-/, '/320px-') : thumb;
       let score = Math.min(ii.width, 3600) / 100 + (ii.width / ii.height >= 1.25 && ii.width / ii.height <= 2 ? 15 : 0) - (ii.width < 1600 ? 40 : 0)
@@ -610,14 +611,14 @@
     const g = $('#pkGrid'); g.innerHTML = '<div class="hint">검색 중…</div>';
     try {
       const res = await commonsSearch($('#pkQ').value);
-      g.innerHTML = res.length ? '' : '<div class="hint">조건에 맞는 사진이 없습니다. 영어 검색어를 바꿔 보세요.</div>';
+      g.innerHTML = res.length ? '' : '<div class="hint">인쇄 해상도(폭 1400px 이상)·무료 라이선스 조건에 맞는 사진이 없습니다. 영어 검색어를 바꿔 보세요.</div>';
       res.forEach((h) => {
         const d = document.createElement('div'); d.className = 'pkc';
-        d.innerHTML = `<img loading="lazy" src="${esc(h.small)}"><div><b>${h.w}×${h.h}</b> · ${esc(h.license)}<br>${esc(h.artist || '저작자 미상')}</div>`;
+        d.innerHTML = `<img loading="lazy" src="${esc(h.small)}"><div><b>${h.w}×${h.h}</b> · ≈${Math.round(h.w / 7)}dpi · ${esc(h.license)}<br>${esc(h.artist || '저작자 미상')}</div>`;
         d.onclick = async () => { d.style.opacity = .5; try { const id = await takeCommons(h, P.places[pkFor].nameEn); P.places[pkFor].photos.push(id); renderPanel(); scheduleRender(); toast('사진을 추가했습니다 (출처는 마지막 페이지에 기록).'); } catch (e) { toast(e.message); } d.style.opacity = 1; };
         g.appendChild(d);
       });
-    } catch (e) { g.innerHTML = `<div class="hint">검색 실패: ${esc(e.message)}</div>`; }
+    } catch (e) { g.innerHTML = `<div class="hint">검색 실패: ${esc(e.message)}<br>위키미디어 요청 제한이거나 이 화면에서 외부 접속이 막힌 경우입니다. 잠시 뒤 다시 시도하거나 사진을 직접 올려 주세요.</div>`; }
   }
   async function autoFillPhotos(btn) {
     const todo = P.places.filter((p) => !p.photos.length); if (!todo.length) { toast('사진이 비어 있는 장소가 없습니다.'); return; }
