@@ -5,11 +5,12 @@
   python3 build.py plan.json --check            점검만
   python3 build.py plan.json 현장.html --field  인솔자용 화면만 (원가·견적·비교안을 뺀다)
   --hwp를 붙이면 화면에 '한글 일정표' 버튼이 생긴다. 결과 옆 hwp/ 폴더도 함께 올려야 한다
+  --sync를 붙이면 claude.ai 저장소와 연동한다. 화면에서 원가를 빼고, 저장소에 넣을 자료를 결과 옆 store/에 만든다
   --public을 붙이면 private/company.json의 회사 정보를 넣지 않는다
 
 오류가 있으면 만들지 않고 종료 코드 1. 경고는 알리되 만든다.
 """
-import base64, datetime as dt, hashlib, html, json, pathlib, re, shutil, subprocess, sys
+import base64, datetime as dt, hashlib, html, json, pathlib, re, shutil, subprocess, sys, time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -239,10 +240,38 @@ def check_rfp(p):
     return err, warn
 
 
+def pic(f):
+    b = f.read_bytes()
+    return {"b": base64.b64encode(b).decode(), "w": int.from_bytes(b[16:20], "big"), "h": int.from_bytes(b[20:24], "big")}
+
+
+def write_store(p, company, to, pid):
+    """저장 연동: 원가가 든 일정은 저장소에 넣을 파일로 빼고, 화면에는 원가 없는 사본만 돌려준다."""
+    if not re.fullmatch(r"[A-Za-z0-9_.~:@+-]{1,150}", pid):
+        sys.exit("오류: --sync에는 id를 영문, 숫자, -, _로만 적어야 합니다")
+    js = """const S=require(%s),L=p.alts||[];p.id=%s;const places=p.places;delete p.places;const a=structuredClone(p);delete a.alts;if(L.length)a.group=a.id;
+const T=[a,...L.map((x,i)=>C.applyAlt({...a},x,i).t)];T.forEach((t,k)=>{let n=0;const id=(x,c)=>x.id??=c+k+'-'+(n++).toString(36);t.rate??=1;
+t.days.forEach(d=>d.items.forEach(x=>{id(x,'i');for(const q of['desc','place','closed'])x[q]??='';x.st??='ok'}));(t.budget??=[]).forEach(x=>{id(x,'b');x.on??=true});(t.todo??=[]).forEach(x=>{id(x,'t');x.done??=false})});T[0].live=true;
+return{trips:T,copy:S.strip(T[0]),view:{...S.strip(T[0]),mode:'sync',...(places?{places}:{})}}""" % (json.dumps(str(ROOT / "assets/sync.js")), json.dumps(pid))
+    r = core(p, js)
+    shutil.rmtree(to, ignore_errors=True)
+    to.mkdir()
+    now, head, docs = int(time.time() * 1000), ROOT / "private/letterhead.png", {}
+    for t in r["trips"]:
+        docs[f"office/{t['id']}"] = {"v": now, "t": t}
+    docs[f"field/{r['copy']['id']}"] = {"at": now, "t": r["copy"]}
+    docs["config/company"] = {"co": company, "head": pic(head) if head.exists() else None}
+    for k, v in docs.items():
+        f = to / (k.replace("/", "__").replace(":", "_") + ".json")
+        f.write_text(json.dumps(v, ensure_ascii=False), encoding="utf-8")
+        print(f"저장소에 넣을 것: {k} ← {f}")
+    return r["view"]
+
+
 def main():
-    field, public, hwp = "--field" in sys.argv, "--public" in sys.argv, "--hwp" in sys.argv
-    sys.argv = [x for x in sys.argv if x not in ("--field", "--public", "--hwp")]
-    if len(sys.argv) != 3:
+    field, public, hwp, sync = (x in sys.argv for x in ("--field", "--public", "--hwp", "--sync"))
+    sys.argv = [x for x in sys.argv if x not in ("--field", "--public", "--hwp", "--sync")]
+    if len(sys.argv) != 3 or sync and (field or public):
         sys.exit(__doc__)
     try:
         p = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
@@ -274,6 +303,7 @@ def main():
         q = {k: p[k] for k in keep if k in p}
         q["hotels"] = [{k: h[k] for k in ("name", "ja", "tel", "min", "max") if k in h} for h in p.get("hotels", []) if h["name"] == p.get("hotel")]
         p = {**q, "budget": [], "todo": [], "mode": "field"}
+    full = json.loads(json.dumps(p))
     # 내용이 바뀌면 id도 바뀌어, 브라우저에 저장된 이전 수정본을 덮어쓰지 않는다
     raw = json.dumps(p, ensure_ascii=False, sort_keys=True)
     p["id"] = f"{p['id']}-{hashlib.sha256(raw.encode()).hexdigest()[:8]}"
@@ -282,17 +312,18 @@ def main():
     cf = ROOT / "private/company.json"
     company = json.loads(cf.read_text(encoding="utf-8")) if cf.exists() and not public and not field else {}
     meta = f"{p['dest']} {len(p['days'])}일 일정 플래너. 노란 머리띠 아래 날짜별 시간표가 있고, 일정 편집, 시간 겹침·휴무일 점검, 자동 배치, 예산 계산, 준비 체크리스트를 제공한다. Trip itinerary planner."
-    fill = {"__TITLE__": html.escape(("현장용 " if field else "") + p["title"]), "__META__": html.escape(meta), "__DATA__": js(p), "__COMPANY__": js(company),
+    sync_js = ""
+    if sync:
+        p = write_store(full, company, pathlib.Path(sys.argv[2]).resolve().parent / "store", p["id"])
+        company, sync_js = {}, (ROOT / "assets/sync.js").read_text(encoding="utf-8")
+    fill = {"__SYNC__": sync_js, "__TITLE__": html.escape(("현장용 " if field else "") + p["title"]), "__META__": html.escape(meta), "__DATA__": js(p), "__COMPANY__": js(company),
             "__CORE__": (ROOT / "assets/core.js").read_text(encoding="utf-8"), "__HWPDOC__": "", "__HW__": "false", "__XLSXDOC__": "", "__LOGO__": "null", "__HEAD__": "null"}
-    def pic(f):
-        b = f.read_bytes()
-        return js({"b": base64.b64encode(b).decode(), "w": int.from_bytes(b[16:20], "big"), "h": int.from_bytes(b[20:24], "big")})
     if not field:
         fill["__XLSXDOC__"] = (ROOT / "assets/xlsx.js").read_text(encoding="utf-8")
-        fill["__LOGO__"] = pic(ROOT / "assets/logo.png")
+        fill["__LOGO__"] = js(pic(ROOT / "assets/logo.png"))
         head = ROOT / "private/letterhead.png"
-        if head.exists() and not public:
-            fill["__HEAD__"] = pic(head)
+        if head.exists() and not public and not sync:
+            fill["__HEAD__"] = js(pic(head))
     if hwp and not field:
         eng = pathlib.Path(subprocess.run(["node", str(ROOT / "scripts/hwp.cjs"), "--engine"], check=True, capture_output=True, text=True).stdout.strip())
         to = pathlib.Path(sys.argv[2]).resolve().parent / "hwp"
