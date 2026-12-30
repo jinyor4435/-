@@ -145,10 +145,10 @@ dist/app-single.html  더블클릭으로 실행되는 독립 실행본
 
 제안요청서(HWP·HWPX·PDF·DOCX)나 짧은 요청을 받아 위와 같은 일정 프로그램을 만들어 주는 Claude 스킬입니다. 제안요청서의 기간·인원·예산 한도를 점검하고 요구사항 대응표를 붙입니다.
 
-### 한글 일정표 만들기
+### 한글 견적서·일정표 만들기
 
-일정짜기 스킬의 `plan.json`이나 일정 프로그램의 '백업' 내용으로 르뮤제 양식 일정표(.hwp)를 만든다.
+일정짜기 스킬의 `plan.json`이나 일정 프로그램의 '백업' 내용으로 르뮤제 양식 견적서와 일정표(.hwp)를 만든다. 회사 정보와 도장은 저장소에 없는 `private/`에서 읽고, 없으면 비워 둔다.
 
 ```bash
-node skills/iljeong-jjagi/scripts/timetable.cjs plan.json 일정표.hwp --png 미리보기.png
+node skills/iljeong-jjagi/scripts/hwp.cjs plan.json 견적서_일정표.hwp --png 미리보기.png
 ```

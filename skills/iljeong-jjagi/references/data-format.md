@@ -57,7 +57,29 @@
 
 - `currency`: `{"code":"JPY","name":"엔","unit":100}`. `unit`은 환율을 보여 줄 단위(엔 100, 달러 1). 국내면 생략.
 - `rate`: 현지 통화 **1단위**당 원. 100엔이 930원이면 `9.3`.
-- `budget[]`: `{"name","price","cur","per","qty"}`. `cur`는 현지 통화 코드나 `KRW`, `per`는 `p`(1인당)나 `g`(단체 전체), `qty`는 횟수·박수. 빼 두려면 `"on": false`.
+- `budget[]`: `{"name","price","cur","per","qty"}`. `cur`는 현지 통화 코드나 `KRW`, `per`는 `p`(1인당), `g`(단체 전체), `r`(객실당, 2인 1실로 계산), `qty`는 횟수·박수. 빼 두려면 `"on": false`. 객실료 행에는 `"hotel": "room"`, 조식 행에는 `"hotel": "breakfast"`를 달면 호텔을 바꿀 때 요금이 따라 바뀐다.
+- `quote`: `{"to","project","margin","round"}`. `margin`은 원가에 더할 %, `round`는 1인 금액 올림 단위(원). 필요할 때만 `per`(1인 금액 직접 지정), `from`, `date`, `rooms`·`include`·`notes`(목록), `exclude`, `vat`, `confirmed`(단가를 모두 확정했을 때 `true`). 생략하면 일정과 예산으로 문구를 만든다.
+
+## 호텔을 바꾸면 따라 바뀌게 하기
+
+호텔에서 나가거나 돌아오는 이동 항목에 `"leg": "venue", "dir": "out"`(돌아올 때는 `back`)을 단다. `leg`는 구간 이름이며 영문으로 자유롭게 짓는다. `pad`는 이동 시간에 더할 여유 분이다.
+
+호텔에는 `"legs": {"venue": {"min": 30, "via": "전철", "desc": "환승 1회"}}`처럼 구간마다 분, 교통편, 설명을 적고 `price`(객실 1박), `breakfast`(1인 조식, 포함이면 0), 필요하면 `breakfastFrom`(조식 시작 시각)을 넣는다. 모르는 구간은 비워 두면 화면이 직접 확인하라고 알린다. 정확한 모양은 예시 파일을 본다.
+
+## 비교안과 비상 계획
+
+- `label`, `note`: 기본안 이름과 한 줄 설명. 예: `A안 기본`
+- `alts[]`: 기본안과 다른 점만 적는다. `{"label","note","hotel","remove":[{"day","name"}],"set":[{"day","name",바꿀 값}],"add":[{"day",항목}],"budget":{"행 이름 앞부분":{바꿀 값}}}`. 없는 예산 행은 새로 생기므로 `price`, `cur`, `per`, `qty`를 모두 쓴다.
+- `backups[]`: 안내만이면 `{"day","when","tip"}`. 일정을 바꾸면 `{"day","when","replace","name","place","desc","ja","open","close","closed"}`. `replace`는 바꿀 항목 이름의 앞부분이고, 시각은 원래 항목을 따른다.
+
+## 현장용 화면
+
+| 키 | 뜻 |
+|---|---|
+| `tz` | 현지 시간대. 예: `Asia/Tokyo`. '지금'과 '다음' 일정을 고르는 기준 |
+| 항목 `meet` | 집합 장소 |
+| 항목 `ja`, 호텔 `ja` | 현지어 이름·주소. 지도 검색과 기사에게 보여 주기에 쓴다 |
+| `contacts[]`, `emergency[]` | `{"name","tel","note"}`. 연락처는 비워 두면 화면에서 직접 넣는다 |
 
 ## 선택
 
@@ -68,7 +90,7 @@
 | `hotels[]` | `{"name","min","max","desc"}`. 행사장까지 도보 분의 최소·최대, 가까운 순 |
 | `hotel` | 고른 호텔. `hotels`의 이름과 같게 |
 | `hotelsTitle`, `hotelsIntro` | 제목, 무엇까지의 시간인지와 확인 못 한 것 |
-| `culture[]` | `{"name","travel","place","desc","when","day","s","e","open","close","st"}`. `travel`은 "약 15분", `when`은 권할 시점, `day`(1부터)·`s`·`e`는 '일정에 넣기' 기본값 |
+| `culture[]` | `{"name","travel","place","desc","when","day","s","e","open","close","st"}`. `travel`은 "약 15분"(호텔마다 다르면 `travelBy`에 `{호텔 이름: 시간}`), `when`은 권할 시점, `day`(1부터)·`s`·`e`는 '일정에 넣기' 기본값 |
 | `cultureTitle`, `cultureIntro` | 제목, 출발 기준점 |
 | `excluded` | 휴관 등으로 뺀 곳과 이유 |
 | `missionsTitle`, `missionsIntro`, `missions[]` | 조별 임무. `[주제, 할 일, 생각할 질문]` |

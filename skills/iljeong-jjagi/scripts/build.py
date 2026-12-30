@@ -3,10 +3,14 @@
 
   python3 build.py plan.json 결과.html          점검 후 생성
   python3 build.py plan.json --check            점검만
+  python3 build.py plan.json 현장.html --field  인솔자용 화면만 (원가·견적·비교안을 뺀다)
+  --public을 붙이면 private/company.json의 회사 정보를 넣지 않는다
 
 오류가 있으면 만들지 않고 종료 코드 1. 경고는 알리되 만든다.
 """
-import datetime as dt, hashlib, html, json, pathlib, re, sys
+import datetime as dt, hashlib, html, json, pathlib, re, subprocess, sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 TYPES = {"expo", "visit", "learn", "meal", "move", "stay"}
 STATES = {"ok", "book", "ask", "tbd"}
@@ -105,8 +109,8 @@ def check(p):
         n = b.get("name", "예산")
         if b.get("cur") not in {"KRW", cur}:
             err.append(f"예산 '{n}': cur는 KRW 또는 {cur}여야 합니다")
-        if b.get("per") not in ("p", "g"):
-            err.append(f"예산 '{n}': per는 p(1인) 또는 g(단체)여야 합니다")
+        if b.get("per") not in ("p", "g", "r"):
+            err.append(f"예산 '{n}': per는 p(1인), g(단체), r(객실)이어야 합니다")
         if not num(b.get("price")) or not num(b.get("qty")):
             err.append(f"예산 '{n}': price와 qty는 0 이상의 숫자여야 합니다")
     for t in p.get("todo", []):
@@ -120,6 +124,24 @@ def check(p):
             err.append(f"호텔 '{x.get('name')}': name과 min ≤ max(분)가 필요합니다")
     if p.get("hotel") and p.get("hotels") and p["hotel"] not in [x.get("name") for x in p["hotels"]]:
         err.append("hotel이 hotels 목록에 없습니다")
+        for k, v in x.get("legs", {}).items():
+            if not num(v.get("min")):
+                err.append(f"호텔 '{x['name']}'의 이동 구간 {k}: min(분)이 필요합니다")
+    keys = {x["leg"] for d in p["days"] for x in d.get("items", []) if x.get("leg")}
+    for d in p["days"]:
+        for x in d.get("items", []):
+            if x.get("leg") and x.get("dir") not in ("out", "back"):
+                err.append(f"'{x['name']}': leg가 있으면 dir(out 호텔 출발·back 호텔 도착)이 필요합니다")
+    for x in p.get("hotels", []):
+        lack = keys - set(x.get("legs", {}))
+        if lack:
+            warn.append(f"호텔 '{x['name']}': 이동 시간 없음 ({', '.join(sorted(lack))}). 이 호텔로 바꾸면 이동 시각은 그대로 남습니다")
+    for x in p.get("backups", []):
+        if not (isinstance(x.get("day"), int) and 1 <= x["day"] <= len(p["days"]) and x.get("when") and (x.get("tip") or x.get("name") and x.get("replace"))):
+            err.append(f"비상 계획 '{x.get('when')}': day, when과 tip 또는 (replace, name)이 필요합니다")
+    for k in ("contacts", "emergency"):
+        if any(not (x.get("name") and x.get("tel")) for x in p.get(k, [])):
+            err.append(f"{k}에는 name과 tel이 필요합니다")
     for x in p.get("culture", []):
         if not x.get("name") or not 1 <= x.get("day", 1) <= len(p["days"]):
             err.append(f"탐방지 '{x.get('name')}': name과 올바른 day(1부터)가 필요합니다")
@@ -142,10 +164,32 @@ def check(p):
     return err, warn
 
 
+def core(p, body):
+    """화면과 같은 계산(assets/core.js)을 돌린다."""
+    js = f"const C=require({json.dumps(str(ROOT / 'assets/core.js'))}),p=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log(JSON.stringify((()=>{{{body}}})()))"
+    r = subprocess.run(["node", "-e", js], input=json.dumps(p), capture_output=True, text=True)
+    if r.returncode:
+        raise RuntimeError(r.stderr.strip()[-600:])
+    return json.loads(r.stdout)
+
+
 def total(p):
-    rate = p.get("rate", 1)
-    return sum(b["price"] * b["qty"] * (rate if b["cur"] != "KRW" else 1) * (p["people"] if b["per"] == "p" else 1)
-               for b in p.get("budget", []) if b.get("on", True)) * 1.05
+    """견적가 전체: 원가(예비비 5% 포함)에 마진을 더해 올림한 1인 금액 × 인원"""
+    return core(p, "p.budget??=[];return C.price(p)")["total"]
+
+
+def check_variants(p):
+    """비교안, 비상 계획, 호텔 바꾸기를 실제로 적용해 보고 같은 점검을 돌린다."""
+    err, warn = [], []
+    p = {**p, "budget": p.get("budget", [])}
+    rows = core(p, """const o=[];(p.alts||[]).forEach((a,i)=>{const r=C.applyAlt(p,a,i);o.push(['비교안 '+a.label,r.t,r.miss,1])});
+(p.backups||[]).forEach((b,i)=>{if(!b.name)return;const t=structuredClone(p),ok=C.swap(t,t.backups[i]);o.push(['비상 계획 '+b.when+' → '+b.name,t,ok?[]:[b.replace],1])});
+(p.hotels||[]).forEach(x=>{if(x.name==p.hotel)return;const t=structuredClone(p);C.setHotel(t,x.name);o.push(['호텔 변경 '+x.name,t,[],0])});return o""")
+    for name, t, miss, hard in rows:
+        for x in miss:
+            err.append(f"{name}: '{x}'를 찾지 못했습니다")
+        (err if hard else warn).extend(f"{name}: {x}" for x in check(t)[0])
+    return err, warn
 
 
 def check_rfp(p):
@@ -185,6 +229,8 @@ def check_rfp(p):
 
 
 def main():
+    field, public = "--field" in sys.argv, "--public" in sys.argv
+    sys.argv = [x for x in sys.argv if x not in ("--field", "--public")]
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     try:
@@ -193,25 +239,41 @@ def main():
         sys.exit(f"JSON 형식 오류: {e}")
     err, warn = check(p)
     if not err:
-        err, more = check_rfp(p)
-        warn += more
+        try:
+            for f in (check_rfp, check_variants):
+                e, more = f(p)
+                err += e
+                warn += more
+        except FileNotFoundError:
+            sys.exit("오류: node가 필요합니다")
     for x in err:
         print("오류:", x)
     for x in warn:
         print("경고:", x)
     if err:
         sys.exit(1)
-    won = total(p)
-    print(f"점검 통과: {len(p['days'])}일, 예산(예비비 5% 포함) 전체 {won:,.0f}원, 1인당 {won/p['people']:,.0f}원")
+    c = core({**p, "budget": p.get("budget", [])}, "return[[p.label||'기본',C.price(p)],...(p.alts||[]).map((a,i)=>[a.label,C.price(C.applyAlt(p,a,i).t)])]")
+    print(f"점검 통과: {len(p['days'])}일")
+    for name, x in c:
+        print(f"  {name}: 1인 견적가 {x['per']:,.0f}원, 전체 {x['total']:,.0f}원 (원가 {x['cost']:,.0f}원)")
     if sys.argv[2] == "--check":
         return
+    if field:
+        keep = ("id", "title", "label", "dest", "start", "people", "tz", "hotel", "contacts", "emergency", "backups", "days")
+        q = {k: p[k] for k in keep if k in p}
+        q["hotels"] = [{k: h[k] for k in ("name", "ja", "tel", "min", "max") if k in h} for h in p.get("hotels", []) if h["name"] == p.get("hotel")]
+        p = {**q, "budget": [], "todo": [], "mode": "field"}
     # 내용이 바뀌면 id도 바뀌어, 브라우저에 저장된 이전 수정본을 덮어쓰지 않는다
     raw = json.dumps(p, ensure_ascii=False, sort_keys=True)
     p["id"] = f"{p['id']}-{hashlib.sha256(raw.encode()).hexdigest()[:8]}"
-    data = json.dumps(p, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+    def js(v):
+        return json.dumps(v, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+    cf = ROOT / "private/company.json"
+    company = json.loads(cf.read_text(encoding="utf-8")) if cf.exists() and not public and not field else {}
     meta = f"{p['dest']} {len(p['days'])}일 일정 플래너. 노란 머리띠 아래 날짜별 시간표가 있고, 일정 편집, 시간 겹침·휴무일 점검, 자동 배치, 예산 계산, 준비 체크리스트를 제공한다. Trip itinerary planner."
-    fill = {"__TITLE__": html.escape(p["title"]), "__META__": html.escape(meta), "__DATA__": data}
-    tpl = (pathlib.Path(__file__).parent.parent / "assets/template.html").read_text(encoding="utf-8")
+    fill = {"__TITLE__": html.escape(("현장용 " if field else "") + p["title"]), "__META__": html.escape(meta), "__DATA__": js(p), "__COMPANY__": js(company),
+            "__CORE__": (ROOT / "assets/core.js").read_text(encoding="utf-8")}
+    tpl = (ROOT / "assets/template.html").read_text(encoding="utf-8")
     out = pathlib.Path(sys.argv[2])
     out.write_text(re.sub("|".join(fill), lambda m: fill[m[0]], tpl), encoding="utf-8")
     print("생성:", out.resolve())
