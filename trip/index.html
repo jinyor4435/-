@@ -122,7 +122,7 @@ const move=(y,by)=>{const a=m(y.s)+by,b=m(y.e)+by;if(a>=0&&b<1440){y.s=hm(a);y.e
 if(x.dir=='out'){const by=e-len-s;for(k=i-1,at=s;k>=0&&m(L[k].e)==at;k--){at=m(L[k].s);move(L[k],by)}x.s=hm(e-len)}
 else{const by=s+len-e;for(k=i+1,at=e;k<L.length&&m(L[k].s)==at;k++){at=m(L[k].e);move(L[k],by)}x.e=hm(s+len)}})});
 const cur=H.cur||t.currency?.code||'KRW';
-t.budget.forEach(b=>{if(b.hotel=='room'){if(H.price>0){b.price=H.price;b.cur=cur;b.name=`호텔 객실 (${name}, 2인 1실)`}else miss.push('객실 요금')}
+t.budget.forEach(b=>{if(b.hotel=='room'){if(H.price>0){b.price=H.price;b.cur=cur;b.name=/^인솔자/.test(b.name)?`인솔자 호텔 (${name})`:`호텔 객실 (${name}, 2인 1실)`}else miss.push('객실 요금')}
 if(b.hotel=='breakfast'){if(H.breakfast==null)miss.push('조식 요금');else{b.price=H.breakfast;b.cur=cur;b.on=H.breakfast>0}}});return miss};
 
 const find=(t,day,name)=>t.days[day-1]?.items.find(x=>x.name.startsWith(name));
