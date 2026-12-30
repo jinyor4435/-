@@ -245,6 +245,22 @@ def pic(f):
     return {"b": base64.b64encode(b).decode(), "w": int.from_bytes(b[16:20], "big"), "h": int.from_bytes(b[20:24], "big")}
 
 
+def pdf_engine(to):
+    """참고파일 PDF를 화면에서 읽는 pdf.js. 처음 한 번 npm에서 받아 둔다. 글꼴표는 한국어·일본어만 담는다."""
+    c = pathlib.Path.home() / ".cache/iljeong-jjagi/pdfjs-5.4.624"
+    if not (c / "package/legacy/build/pdf.min.mjs").exists():
+        c.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["npm", "pack", "pdfjs-dist@5.4.624", "--silent"], cwd=c, check=True, stdout=subprocess.DEVNULL)
+        subprocess.run(["tar", "xzf", "pdfjs-dist-5.4.624.tgz"], cwd=c, check=True)
+    p = c / "package"
+    to.mkdir(exist_ok=True)
+    for a, b in (("legacy/build/pdf.min.mjs", "pdf.min.mjs"), ("legacy/build/pdf.worker.min.mjs", "pdf.worker.min.mjs"), ("LICENSE", "LICENSE.txt"), ("wasm/openjpeg.wasm", "openjpeg.wasm"), ("wasm/jbig2.wasm", "jbig2.wasm")):
+        shutil.copyfile(p / a, to / b)
+    keep = re.compile(r"(KSC|UniKS|Adobe-Korea1|UniJIS-U|Adobe-Japan1|90msp?-RKSJ|EUC-[HV]\.|[HV]\.bcmap$)")
+    d = {f.stem: base64.b64encode(f.read_bytes()).decode() for f in sorted((p / "cmaps").glob("*.bcmap")) if keep.match(f.name)}
+    (to / "cmaps.js").write_text("/* Adobe CMap Resources, BSD-3-Clause */\nconst D=" + json.dumps(d) + ";export class Factory{async fetch({name}){if(!D[name])throw Error('no cmap '+name);return{cMapData:Uint8Array.from(atob(D[name]),c=>c.charCodeAt(0)),isCompressed:true}}}", encoding="utf-8")
+
+
 def write_store(p, company, to, pid):
     """저장 연동: 원가가 든 일정은 저장소에 넣을 파일로 빼고, 화면에는 원가 없는 사본만 돌려준다."""
     if not re.fullmatch(r"[A-Za-z0-9_.~:@+-]{1,150}", pid):
@@ -260,7 +276,8 @@ return{trips:T,copy:S.strip(T[0]),view:{...S.strip(T[0]),mode:'sync',...(places?
     for t in r["trips"]:
         docs[f"office/{t['id']}"] = {"v": now, "t": t}
     docs[f"field/{r['copy']['id']}"] = {"at": now, "t": r["copy"]}
-    docs["config/company"] = {"co": company, "head": pic(head) if head.exists() else None}
+    pf = ROOT / "private/prices.json"
+    docs["config/company"] = {"co": company, "head": pic(head) if head.exists() else None, "prices": json.loads(pf.read_text(encoding="utf-8"))["항목"] if pf.exists() else []}
     for k, v in docs.items():
         f = to / (k.replace("/", "__").replace(":", "_") + ".json")
         f.write_text(json.dumps(v, ensure_ascii=False), encoding="utf-8")
@@ -314,9 +331,10 @@ def main():
     meta = f"{p['dest']} {len(p['days'])}일 일정 플래너. 노란 머리띠 아래 날짜별 시간표가 있고, 일정 편집, 시간 겹침·휴무일 점검, 자동 배치, 예산 계산, 준비 체크리스트를 제공한다. Trip itinerary planner."
     sync_js = ""
     if sync:
+        pdf_engine(pathlib.Path(sys.argv[2]).resolve().parent / "pdf")
         p = write_store(full, company, pathlib.Path(sys.argv[2]).resolve().parent / "store", p["id"])
         company, sync_js = {}, (ROOT / "assets/sync.js").read_text(encoding="utf-8")
-    fill = {"__SYNC__": sync_js, "__TITLE__": html.escape(("현장용 " if field else "") + p["title"]), "__META__": html.escape(meta), "__DATA__": js(p), "__COMPANY__": js(company),
+    fill = {"__SYNC__": sync_js, "__REFS__": (ROOT / "assets/refs.js").read_text(encoding="utf-8") if sync else "", "__RF__": "true" if sync else "false", "__TITLE__": html.escape(("현장용 " if field else "") + p["title"]), "__META__": html.escape(meta), "__DATA__": js(p), "__COMPANY__": js(company),
             "__CORE__": (ROOT / "assets/core.js").read_text(encoding="utf-8"), "__HWPDOC__": "", "__HW__": "false", "__XLSXDOC__": "", "__LOGO__": "null", "__HEAD__": "null"}
     if not field:
         fill["__XLSXDOC__"] = (ROOT / "assets/xlsx.js").read_text(encoding="utf-8")

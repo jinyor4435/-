@@ -5,7 +5,7 @@
 | 저장소 경로 | 내용 | 읽기 | 쓰기 |
 |---|---|---|---|
 | `office/<일정 id>` | `{"v": 시각(ms), "t": 일정 전체}`. 원가 포함 | 편집자 | 편집자 |
-| `config/company` | `{"co": 회사 정보, "head": 머리글 그림}` | 편집자 | 편집자 |
+| `config/company` | `{"co": 회사 정보, "head": 머리글 그림, "prices": 르뮤제 단가}` | 편집자 | 편집자 |
 | `field/<일정 id>` | `{"at", "t"}`. 원가를 뺀 사본. `live`인 안만 화면이 알아서 만든다 | 볼 수 있는 모두 | 편집자 |
 
 원가는 화면 파일(HTML)에 넣지 않는다. 넣으면 인솔자가 소스에서 볼 수 있다. 그래서 `--sync`는 일정을 `store/` 폴더의 파일로 따로 빼 준다.
@@ -13,11 +13,11 @@
 ## 만들기
 
 1. `python3 scripts/build.py plan.json 폴더/index.html --hwp --sync` (`id`는 영문·숫자·`-`·`_`)
-2. 처음이면 `index.html`과 `hwp/`를 아티팩트로 올린다. `store/`는 올리지 않는다.
+2. 처음이면 `index.html`, `hwp/`, `pdf/`를 아티팩트로 올린다. `store/`는 올리지 않는다.
 3. 기능을 선언한다. 규칙을 빼면 원가가 모두에게 보이니 그대로 쓴다.
 
 ```json
-{"downloads": {}, "db": {"rules": [
+{"downloads": {}, "sample": {"images": true, "webSearch": true}, "db": {"rules": [
   {"path": "", "read": "view", "write": "admin"},
   {"path": "office", "read": "admin", "write": "admin"},
   {"path": "config", "read": "admin", "write": "admin"}]}}
@@ -27,6 +27,16 @@
 
 4. 빌드가 알려 준 경로대로 `store/`의 파일을 저장소에 넣는다(`db_write_files`, `set`).
 5. `asLevel`을 `view`와 `interact`로 낮춰 `office`, `config`가 비어 보이고 `field`는 보이는지 확인한다. 하나라도 보이면 공유하지 말라고 알린다.
+
+## 참고파일로 새 일정
+
+'새 일정 짜기' 창에서 사용자가 파일(hwp, hwpx, pdf, docx, xlsx, pptx, txt, 사진)을 올리면 화면이 글자를 뽑아 `sample`로 Claude에 묻는다. 코드는 `assets/refs.js`에 있다.
+
+1. 조건 찾기: 파일 내용을 보낸다. 웹 검색은 쓰지 않는다.
+2. 사용자가 조건을 확인하고 고친다.
+3. 일정 짜기: 확인한 조건만 보내고 웹 검색을 쓴다. 검색어로 샐 수 있어 기관 이름과 연락처는 지운다. 6일이 넘으면 5일씩 나눠 묻는다.
+
+예산은 파일의 단가, Claude 추정, `config/company`의 `prices`(섭외비·봉사료·제작물·다과) 순서로 채우고 인솔자 비용을 더한다. 공항·항공을 뺀 이동은 모두 전용버스가 된다. 파일 원본은 저장하지 않는다.
 
 ## 고치기
 
