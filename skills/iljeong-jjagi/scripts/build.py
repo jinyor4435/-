@@ -4,11 +4,12 @@
   python3 build.py plan.json 결과.html          점검 후 생성
   python3 build.py plan.json --check            점검만
   python3 build.py plan.json 현장.html --field  인솔자용 화면만 (원가·견적·비교안을 뺀다)
+  --hwp를 붙이면 화면에 '한글 일정표' 버튼이 생긴다. 결과 옆 hwp/ 폴더도 함께 올려야 한다
   --public을 붙이면 private/company.json의 회사 정보를 넣지 않는다
 
 오류가 있으면 만들지 않고 종료 코드 1. 경고는 알리되 만든다.
 """
-import datetime as dt, hashlib, html, json, pathlib, re, subprocess, sys
+import base64, datetime as dt, hashlib, html, json, pathlib, re, shutil, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -127,6 +128,16 @@ def check(p):
         for k, v in x.get("legs", {}).items():
             if not num(v.get("min")):
                 err.append(f"호텔 '{x['name']}'의 이동 구간 {k}: min(분)이 필요합니다")
+    # 단체 이동 수단을 정했으면 다른 교통편이 섞이지 않았는지 본다
+    if p.get("vehicle"):
+        other = r"전철|지하철|유리카모메|시내버스|노선버스|택시|도보로|걸어"
+        for i, d in enumerate(p["days"], 1):
+            for x in d.get("items", []):
+                air = x.get("air", bool(re.search(r"공항|직항|입국|출국|귀국", x["name"])) and x.get("via") != p["vehicle"])
+                if x.get("type") == "move" and not air and x.get("via") != p["vehicle"]:
+                    err.append(f"{i}일차 '{x['name']}': 이동은 {p['vehicle']}여야 합니다 (지금: {x.get('via') or '없음'})")
+                elif x.get("type") != "move" and x.get("via") and re.search(other, x["via"]) or x.get("type") == "move" and re.search(other, x.get("desc", "")):
+                    err.append(f"{i}일차 '{x['name']}': {p['vehicle']}가 아닌 교통편이 적혀 있습니다")
     keys = {x["leg"] for d in p["days"] for x in d.get("items", []) if x.get("leg")}
     for d in p["days"]:
         for x in d.get("items", []):
@@ -229,8 +240,8 @@ def check_rfp(p):
 
 
 def main():
-    field, public = "--field" in sys.argv, "--public" in sys.argv
-    sys.argv = [x for x in sys.argv if x not in ("--field", "--public")]
+    field, public, hwp = "--field" in sys.argv, "--public" in sys.argv, "--hwp" in sys.argv
+    sys.argv = [x for x in sys.argv if x not in ("--field", "--public", "--hwp")]
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     try:
@@ -272,7 +283,24 @@ def main():
     company = json.loads(cf.read_text(encoding="utf-8")) if cf.exists() and not public and not field else {}
     meta = f"{p['dest']} {len(p['days'])}일 일정 플래너. 노란 머리띠 아래 날짜별 시간표가 있고, 일정 편집, 시간 겹침·휴무일 점검, 자동 배치, 예산 계산, 준비 체크리스트를 제공한다. Trip itinerary planner."
     fill = {"__TITLE__": html.escape(("현장용 " if field else "") + p["title"]), "__META__": html.escape(meta), "__DATA__": js(p), "__COMPANY__": js(company),
-            "__CORE__": (ROOT / "assets/core.js").read_text(encoding="utf-8")}
+            "__CORE__": (ROOT / "assets/core.js").read_text(encoding="utf-8"), "__HWPDOC__": "", "__HW__": "false", "__XLSXDOC__": "", "__LOGO__": "null", "__HEAD__": "null"}
+    def pic(f):
+        b = f.read_bytes()
+        return js({"b": base64.b64encode(b).decode(), "w": int.from_bytes(b[16:20], "big"), "h": int.from_bytes(b[20:24], "big")})
+    if not field:
+        fill["__XLSXDOC__"] = (ROOT / "assets/xlsx.js").read_text(encoding="utf-8")
+        fill["__LOGO__"] = pic(ROOT / "assets/logo.png")
+        head = ROOT / "private/letterhead.png"
+        if head.exists() and not public:
+            fill["__HEAD__"] = pic(head)
+    if hwp and not field:
+        eng = pathlib.Path(subprocess.run(["node", str(ROOT / "scripts/hwp.cjs"), "--engine"], check=True, capture_output=True, text=True).stdout.strip())
+        to = pathlib.Path(sys.argv[2]).resolve().parent / "hwp"
+        to.mkdir(exist_ok=True)
+        for a, b in (("rhwp.js", "rhwp.js"), ("rhwp_bg.wasm", "rhwp_bg.wasm"), ("LICENSE", "LICENSE.txt")):
+            shutil.copyfile(eng / a, to / b)
+        fill["__HW__"] = "true"
+        fill["__HWPDOC__"] = (ROOT / "assets/hwpdoc.js").read_text(encoding="utf-8")
     tpl = (ROOT / "assets/template.html").read_text(encoding="utf-8")
     out = pathlib.Path(sys.argv[2])
     out.write_text(re.sub("|".join(fill), lambda m: fill[m[0]], tpl), encoding="utf-8")

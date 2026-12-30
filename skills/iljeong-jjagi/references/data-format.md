@@ -57,7 +57,7 @@
 
 - `currency`: `{"code":"JPY","name":"엔","unit":100}`. `unit`은 환율을 보여 줄 단위(엔 100, 달러 1). 국내면 생략.
 - `rate`: 현지 통화 **1단위**당 원. 100엔이 930원이면 `9.3`.
-- `budget[]`: `{"name","price","cur","per","qty"}`. `cur`는 현지 통화 코드나 `KRW`, `per`는 `p`(1인당), `g`(단체 전체), `r`(객실당, 2인 1실로 계산), `qty`는 횟수·박수. 빼 두려면 `"on": false`. 객실료 행에는 `"hotel": "room"`, 조식 행에는 `"hotel": "breakfast"`를 달면 호텔을 바꿀 때 요금이 따라 바뀐다.
+- `budget[]`: `{"name","price","cur","per","qty"}`. `cur`는 현지 통화 코드나 `KRW`, `per`는 `p`(1인당), `g`(단체 전체), `r`(객실당, 2인 1실로 계산), `qty`는 횟수·박수. 빼 두려면 `"on": false`. 산출내역서의 항목은 이름으로 정하며, 바꾸려면 `cat`에 `air` 항공, `hotel` 호텔, `meal` 식사, `entry` 입장료, `bus` 차량비, `visit` 기관 섭외비, `staff` 인솔자 제반비용, `labor` 인건비, `etc` 기타를 적는다. 객실료 행에는 `"hotel": "room"`, 조식 행에는 `"hotel": "breakfast"`를 달면 호텔을 바꿀 때 요금이 따라 바뀐다.
 - `quote`: `{"to","project","margin","round"}`. `margin`은 원가에 더할 %, `round`는 1인 금액 올림 단위(원). 필요할 때만 `per`(1인 금액 직접 지정), `from`, `date`, `rooms`·`include`·`notes`(목록), `exclude`, `vat`, `confirmed`(단가를 모두 확정했을 때 `true`). 생략하면 일정과 예산으로 문구를 만든다.
 
 ## 호텔을 바꾸면 따라 바뀌게 하기
@@ -85,6 +85,7 @@
 
 | 키 | 형식 |
 |---|---|
+| `vehicle` | 현지 이동 수단. `전용버스`로 두면 공항·항공을 뺀 모든 `move` 항목의 `via`가 같은지, 전철 같은 다른 교통편이 섞이지 않았는지 비교안과 호텔 변경까지 점검 |
 | `goal` | 첫 화면 소개 한 문장 |
 | `event` | `{"name","match","from","to","venue"}`. 이름에 `match`가 든 `expo` 항목이 기간 안인지 점검 |
 | `hotels[]` | `{"name","min","max","desc"}`. 행사장까지 도보 분의 최소·최대, 가까운 순 |

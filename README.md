@@ -151,4 +151,5 @@ dist/app-single.html  더블클릭으로 실행되는 독립 실행본
 
 ```bash
 node skills/iljeong-jjagi/scripts/hwp.cjs plan.json 견적서_일정표.hwp --png 미리보기.png
+node skills/iljeong-jjagi/scripts/xlsx.cjs plan.json 산출내역서.xlsx --all
 ```
