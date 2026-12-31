@@ -215,7 +215,7 @@
   }
   const R = (name, group, x, y, w, h, fill) => ({ t: 'rect', name, group, x, y, w, h, fill });
   const L = (name, group, x, y, w, color, th) => ({ t: 'rect', name, group, x, y, w, h: th || 0.6, fill: color });
-  const IMG = (name, group, x, y, w, h, id) => ({ t: 'img', name, group, x, y, w, h, id });
+  const IMG = (name, group, x, y, w, h, id, contain) => (contain ? { t: 'img', name, group, x, y, w, h, id, contain: true } : { t: 'img', name, group, x, y, w, h, id });
 
   function header(page, dayText, titleKo, nameEn) {
     const a = P.meta.accent;
@@ -320,8 +320,12 @@
       const Hb = bottom - y, Hf = Math.max(130, Math.min(330, Hb * 0.55)), fw = 215, gap = 10;
       const first = fillZone(rest, { x: M, y, w: CW - fw - 14, h: Hf }, style);
       first.el.name = 'Body'; first.el.group = 'Body'; if (first.el.lines.length) els.push(first.el); rest = first.rest;
-      const fT = Math.max(first.used, 120), fh = (fT - gap * (rem.length - 1)) / rem.length;   // 사진 높이를 글 높이에 맞춘다
-      rem.forEach((id, i) => els.push(IMG('Photo ' + (i + 2), 'Photos', M + CW - fw, y + i * (fh + gap), fw, fh, id)));
+      const fT0 = Math.max(first.used, 120), fh = (fT0 - gap * (rem.length - 1)) / rem.length;   // 사진 높이를 글 높이에 맞춘다
+      const keep = (id) => pl.fit && pl.fit[id] === 'contain' && photos.get(id);                 // 잘리지 않게 전체 표시
+      const hs = rem.map((id) => (keep(id) ? Math.min(220, fw * photos.get(id).h / photos.get(id).w) : fh));
+      const fT = Math.max(fT0, hs.reduce((s2, v) => s2 + v, 0) + gap * (rem.length - 1));
+      let yy = y;
+      rem.forEach((id, i) => { els.push(IMG('Photo ' + (i + 2), 'Photos', M + CW - fw, yy, fw, hs[i], id, !!keep(id))); yy += hs[i] + gap; });
       if (rest) { const y2 = y + fT + 6 + (first.cont ? 0 : style.paraGap); put({ x: M, y: y2, w: CW, h: bottom - y2 }); }
     } else {
       if (rem.length >= 3) { const rowH = Math.max(90, Math.min(150, heroH * 0.42)); row(rem, y, rowH); y += rowH + 12; }
@@ -387,6 +391,11 @@
   }
 
   /* ------------------------------------------------------------------ 그리기 */
+  function drawContain(ctx, bmp, x, y, w, h) {                // 잘리지 않게 전체를 보여 준다
+    ctx.fillStyle = '#f3f5f6'; ctx.fillRect(x, y, w, h);
+    const k = Math.min(w / bmp.width, h / bmp.height), dw = bmp.width * k, dh = bmp.height * k;
+    ctx.drawImage(bmp, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  }
   function drawCover(ctx, bmp, x, y, w, h) {
     const k = Math.max(w / bmp.width, h / bmp.height), sw = w / k, sh = h / k;
     ctx.drawImage(bmp, (bmp.width - sw) / 2, (bmp.height - sh) / 2, sw, sh, x, y, w, h);
@@ -412,7 +421,7 @@
   }
   function drawEl(ctx, el, s) {
     if (el.t === 'rect') { ctx.fillStyle = el.fill; ctx.fillRect(el.x * s, el.y * s, el.w * s, el.h * s); }
-    else if (el.t === 'img') { const ph = el.id && photos.get(el.id); if (ph) drawCover(ctx, ph.bmp, el.x * s, el.y * s, el.w * s, el.h * s); else drawPlaceholder(ctx, el, s); }
+    else if (el.t === 'img') { const ph = el.id && photos.get(el.id); if (ph) (el.contain ? drawContain : drawCover)(ctx, ph.bmp, el.x * s, el.y * s, el.w * s, el.h * s); else drawPlaceholder(ctx, el, s); }
     else drawText(ctx, el, s);
   }
   function renderPage(page, s) {
@@ -537,7 +546,7 @@
     const r = [];
     (pg.els || []).forEach((el) => {
       if (el.t !== 'img' || !el.id) return; const ph = photos.get(el.id); if (!ph) return;
-      const dpi = Math.round(72 / Math.max(el.w / ph.w, el.h / ph.h));
+      const dpi = Math.round(72 / (el.contain ? Math.min(el.w / ph.w, el.h / ph.h) : Math.max(el.w / ph.w, el.h / ph.h)));
       if (dpi < PRINT_MIN_DPI) r.push({ id: el.id, dpi });
     });
     return r;
