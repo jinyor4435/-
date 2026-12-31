@@ -306,7 +306,9 @@
   function placeLayout(pl, size, heroH, lm) {
     const top = 92, bottom = PH - 56, ph = pl.photos, els = [];
     const style = { size, lineH: size * 1.62 * lm, paraGap: size * 0.7, color: '#333', bold: false };
-    els.push(IMG('Hero photo', 'Photos', M, top, CW, heroH, ph[0] || null));
+    const hp = ph[0] && pl.fit && pl.fit[ph[0]] === 'contain' && photos.get(ph[0]);      // 대표 사진도 잘리지 않게 전체 표시
+    if (hp) heroH = Math.min(CW * hp.h / hp.w, 470);
+    els.push(IMG('Hero photo', 'Photos', M, top, CW, heroH, ph[0] || null, !!hp));
     let y = top + heroH + 12, rest = pl.body || '';
     const put = (zone) => { const r = fillZone(rest, zone, style); r.el.name = 'Body'; r.el.group = 'Body'; if (r.el.lines.length) els.push(r.el); rest = r.rest; };
     const rem = ph.slice(1, 5), noText = !rest;
