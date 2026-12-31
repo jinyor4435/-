@@ -3,5 +3,16 @@
  "t_safety": "t_safety.png",
  "t_contacts": "t_contacts.png",
  "t_entry": "t_entry.png",
- "t_hotel": "t_hotel.png"
+ "t_hotel": "t_hotel.png",
+ "h_cover": "h_cover.jpg",
+ "h_hotel_sign": "h_hotel_sign.jpg",
+ "h_exchange": "h_exchange.jpg",
+ "h_gym": "h_gym.jpg",
+ "h_skytree": "h_skytree.jpg",
+ "h_aqua": "h_aqua.jpg",
+ "h_hotel_ext": "h_hotel_ext.jpg",
+ "h_hotel_twin": "h_hotel_twin.jpg",
+ "h_flight": "h_flight.jpg",
+ "h_bus": "h_bus.jpg",
+ "h_meat": "h_meat.jpg"
 }
