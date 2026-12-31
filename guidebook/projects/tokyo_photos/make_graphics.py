@@ -18,10 +18,21 @@ def tbl(head,rows,cls=None):
     tr=''.join('<tr>'+''.join(f'<td class="{c}">{v}</td>' for v,c in zip(r,cls))+'</tr>' for r in rows)
     return f'<table><tr>{th}</tr>{tr}</table>'
 
+
+X=[260,640,1020,1400]; days=['2/10 (수)','2/11 (목)','2/12 (금)','2/13 (토)']
+yy=lambda t:30+(16-t)*17
+def line(v,c,off):
+    pts=' '.join(f"{x},{yy(v)}" for x in X)
+    dots=''.join(f'<circle cx="{x}" cy="{yy(v)}" r="8" fill="{c}"/><text x="{x}" y="{yy(v)+off}" font-size="30" text-anchor="middle" fill="{c}" font-weight="700">약 {v}℃</text>' for x in X)
+    return f'<polyline points="{pts}" fill="none" stroke="{c}" stroke-width="4"/>'+dots
+grid=''.join(f'<line x1="120" x2="1540" y1="{yy(t)}" y2="{yy(t)}" stroke="#e1e7e9" stroke-width="1.5"/><text x="70" y="{yy(t)+9}" font-size="24" fill="#8a979c" text-anchor="end">{t}</text>' for t in (0,4,8,12,16))
+xl=''.join(f'<text x="{x}" y="{yy(0)+44}" font-size="28" text-anchor="middle" fill="#1f2a2e" font-weight="700">{d}</text><text x="{x}" y="{yy(0)+84}" font-size="23" text-anchor="middle" fill="#8a979c">예보 확정 전</text>' for x,d in zip(X,days))
+H=yy(0)+110
+chart=f'<svg viewBox="0 0 1560 {H}" width="1540" height="{int(H*1540/1560)}">{grid}{line(10,"#0f5f93",-20)}{line(3,"#7c97a1",46)}{xl}</svg>'
 page('weather','''<h1>2월 도쿄 날씨와 옷차림</h1><div class="lead">교류 기간 2월 10일 – 13일 · 평년 기준 참고 (출발 1주 전 예보 재확인)</div>
-'''+tbl(['구분','내용'],[('기온','평균 최고 약 10℃ · 평균 최저 약 2℃. 아침·저녁은 쌀쌀합니다'),('날씨','맑고 건조한 날이 많고, 간혹 비나 눈이 올 수 있습니다'),('유의','2월은 독감 유행기입니다. 마스크와 손 소독제를 챙깁니다')],['k',''])+'''
-<h2>옷차림 · 준비</h2>'''+tbl(['항목','안내'],[('겹쳐 입기','얇은 이너 + 후리스 + 방한 외투. 실내 체육관과 야외 이동 온도 차에 맞춰 입고 벗기 쉽게'),('방한용품','모자 · 장갑 · 목도리 · 핫팩. 이동 중 버스 승하차 때 필요합니다'),('경기용품','경기복 · 실내용 운동화 · 무릎보호대 · 여벌 양말과 속옷. 볼백에 이름표 부착'),('건조 대비','보습 로션 · 립밤 · 개인 물병. 생수와 이온음료는 매일 지급됩니다')],['k','s'])+'''
-<div class="foot">평년 기온 기준의 참고 안내이며 실제 예보와 다를 수 있습니다 · 출발 전 가이드의 최신 안내를 확인해 주세요</div>''')
+<h2>일별 기온 (℃) · 평년 기준</h2>'''+chart+'''<div style="font-size:25px;color:#6a7a80;margin-top:6px"><b style="color:#0f5f93">━</b> 낮 최고 &nbsp; <b style="color:#7c97a1">━</b> 아침 최저 &nbsp; ※ 예보가 아닌 평년 값입니다. 대부분 최고 5~15℃, 비나 눈이 오는 날은 더 춥게 느껴집니다.</div>
+<h2>옷차림 · 준비</h2>'''+tbl(['항목','안내'],[('겹쳐 입기','얇은 이너 + 후리스 + 방한 외투. 실내 체육관과 야외 이동 온도 차에 맞춰 입고 벗기 쉽게'),('방한용품','모자 · 장갑 · 목도리 · 핫팩. 이동 중 버스 승하차 때 필요합니다'),('경기용품','경기복 · 실내용 운동화 · 여벌 양말과 속옷. 볼백에 이름표 부착'),('건조 대비','보습 로션 · 립밤 · 개인 물병. 생수와 이온음료는 매일 지급됩니다'),('독감 대비','2월은 독감 유행기입니다. 마스크와 손 소독제를 챙깁니다')],['k','s'])+'''
+<div class="foot">평년 기온 참고: WeatherSpark 도쿄 2월 평균(낮 최고 약 9~11℃, 아침 최저 약 2~4℃) · 실제 예보와 다를 수 있습니다</div>''')
 
 page('safety','''<h1>안전관리 계획</h1><div class="lead">만 12세 선수단 · 전 일정 버디조(성인 1 : 선수 4) 밀착 · 하루 5회 인원 점검</div>
 <h2>3중 비상연락 체계</h2>'''+tbl(['구분','역할'],[('현장 총괄 인솔자','전 일정 동행 · 상황 판단과 지휘 (국외여행인솔자 TC)'),('현지 가이드','병원·경찰 동행과 통역'),('본사 상황실','24시간 대기 · 보험사·항공사·영사관 연락')],['k',''])+'''
